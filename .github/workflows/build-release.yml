@@ -303,6 +303,14 @@ jobs:
               '- 新增翻页时钟屏保（电视端），手机扫码页可切换翻页时钟模式。' \
               '- 应用更名为 Aerial Pro；更新源切换到本仓库，GitHub 直连失败时自动回退 jsDelivr 与 ghproxy 镜像。' \
               > custom-notes.txt
+          elif [ "$TAG" = "v2.37" ]; then
+            # 2.37：只记录 2.36 发布后新增的 Aerial Pro 定制；上游修复由 release-notes.py 合并。
+            printf '%s\n' \
+              '- 守护服务名称统一显示为“Aerial Pro 桌面守护”，无障碍和通知监听设置中使用同一名称。' \
+              '- 窄屏设置页中的“立即开始”保持单行；空间不足时等比缩小文字、图标和间距，不再换行或改变布局。' \
+              'en: The guard service is now shown as "Aerial Pro Home Guard" in accessibility and notification-listener settings.' \
+              'en: On narrow screens, "Start now" stays on one line and scales text, icons, and spacing proportionally without wrapping or changing the layout.' \
+              > custom-notes.txt
           else
             : > custom-notes.txt
           fi
@@ -346,6 +354,12 @@ jobs:
             fi
             if [ -n "$UPSTREAM_TAG" ]; then
               echo "上游更新：[$UPSTREAM_TAG](https://github.com/pengchujin/aerial-tv/releases/tag/$UPSTREAM_TAG)"
+              echo ""
+            fi
+            CUSTOM_BODY=$(grep -v '^en:' custom-notes.txt 2>/dev/null || true)
+            if [ -n "$CUSTOM_BODY" ]; then
+              echo "### Aerial Pro 定制更新"
+              echo "$CUSTOM_BODY"
               echo ""
             fi
             echo "### 下载"
