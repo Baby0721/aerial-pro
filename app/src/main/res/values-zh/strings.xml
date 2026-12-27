@@ -16,7 +16,7 @@
     <string name="cc_muted">已静音</string>
     <string name="cc_volume_external">由音响控制</string>
     <string name="cc_volume_external_arc">外置音响 · ARC</string>
-    <string name="cc_home_default">Aerial 是默认桌面</string>
+    <string name="cc_home_default">Aerial Pro 是默认桌面</string>
     <string name="cc_home_guarded">桌面守护已开启</string>
     <string name="cc_home_not_default">尚未设为默认桌面</string>
     <string name="cc_setup_title">设为主屏幕</string>
@@ -337,7 +337,7 @@
     <string name="kids_warn">还能看 %d 分钟</string>
     <string name="kids_warn_break">%d 分钟后休息一下</string>
     <string name="a11y_delete">删除</string>
-    <string name="cc_about">关于 Aerial</string>
+    <string name="cc_about">关于 Aerial Pro</string>
     <string name="cc_about_update">软件更新</string>
     <string name="cc_about_latest">已是最新</string>
     <string name="cc_about_version">版本 %1$s</string>

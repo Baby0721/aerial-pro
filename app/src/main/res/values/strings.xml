@@ -16,7 +16,7 @@
     <string name="cc_muted">Muted</string>
     <string name="cc_volume_external">On the sound system</string>
     <string name="cc_volume_external_arc">External audio · ARC</string>
-    <string name="cc_home_default">Aerial is your home screen</string>
+    <string name="cc_home_default">Aerial Pro is your home screen</string>
     <string name="cc_home_guarded">Home Guard is on</string>
     <string name="cc_home_not_default">Not the default home screen</string>
     <string name="cc_setup_title">Make Aerial Your Home Screen</string>
@@ -337,7 +337,7 @@
     <string name="kids_warn">%d min of TV left</string>
     <string name="kids_warn_break">A break in %d min</string>
     <string name="a11y_delete">Delete</string>
-    <string name="cc_about">About Aerial</string>
+    <string name="cc_about">About Aerial Pro</string>
     <string name="cc_about_update">Software Update</string>
     <string name="cc_about_latest">Up to Date</string>
     <string name="cc_about_version">Version %1$s</string>

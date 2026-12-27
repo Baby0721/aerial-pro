@@ -13,7 +13,7 @@
     <string name="cc_muted">Звук выключен</string>
     <string name="cc_volume_external">На аудиосистеме</string>
     <string name="cc_volume_external_arc">Внешний звук · ARC</string>
-    <string name="cc_home_default">Aerial — ваш главный экран</string>
+    <string name="cc_home_default">Aerial Pro — ваш главный экран</string>
     <string name="cc_home_guarded">Home Guard включён</string>
     <string name="cc_home_not_default">Не главный экран по умолчанию</string>
     <string name="cc_setup_title">Сделайте Aerial главным экраном</string>
@@ -329,7 +329,7 @@
     <string name="kids_warn">Осталось %d мин</string>
     <string name="kids_warn_break">Перерыв через %d мин</string>
     <string name="a11y_delete">Удалить</string>
-    <string name="cc_about">Об Aerial</string>
+    <string name="cc_about">Об Aerial Pro</string>
     <string name="cc_about_update">Обновление</string>
     <string name="cc_about_latest">Последняя версия</string>
     <string name="cc_about_version">Версия %1$s</string>
