@@ -1,5 +1,7 @@
 package app.orchard.tv.ui.theme
 
+import android.content.Context
+import android.graphics.Typeface
 import android.os.Build
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -10,6 +12,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.orchard.tv.R
@@ -85,6 +88,16 @@ private fun inter(opticalSize: Float) = if (Build.VERSION.SDK_INT < 26) FontFami
 
 val InterText = inter(14f)
 val InterDisplay = inter(32f)
+
+/** The Inter face at [weight], for text drawn with a Canvas Paint (the flip clock's digits and line). */
+internal fun interTypeface(context: Context, weight: Int, display: Boolean = false): Typeface {
+    val fallback = if (weight >= 600) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+    if (Build.VERSION.SDK_INT < 26) return fallback
+    return runCatching {
+        createFontFamilyResolver(context.applicationContext)
+            .resolve(if (display) InterDisplay else InterText, FontWeight(weight)).value as Typeface
+    }.getOrDefault(fallback)
+}
 
 object Type {
     val Clock = TextStyle(

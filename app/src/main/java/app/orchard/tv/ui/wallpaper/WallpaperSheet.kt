@@ -343,7 +343,7 @@ fun WallpaperSheet(
                             AerialSettings.backStartsScreensaver -> stringResource(R.string.ss_back_hint)
                             else -> null
                         },
-                        note, first = true,
+                        note, first = true, reserveLabel = true,
                     ) { ScreensaverChoice(onStartScreensaver, onFocusMode = { focusedMode = it }) }
                     // Only the qualities this TV can play; a 1080p-only TV has nothing to choose.
                     val qualities = remember { AerialFormats.supported(context) }
@@ -375,6 +375,29 @@ fun WallpaperSheet(
                         listOf(true to R.string.st_on, false to R.string.st_off),
                         AerialSettings.screensaverCaption, AerialSettings::chooseScreensaverCaption,
                     )
+                    // HaloTV's flip clock options, only while that screensaver is the chosen one.
+                    if (Wallpapers.screensaver == ScreensaverMode.FlipClock) {
+                        Choices(
+                            R.string.st_flip_format, null, note,
+                            listOf(true to R.string.st_clock_hours_24, false to R.string.st_clock_hours_12),
+                            AerialSettings.flipClock24Hour, AerialSettings::chooseFlipClock24Hour,
+                        )
+                        Choices(
+                            R.string.st_flip_dim, null, note,
+                            listOf(true to R.string.st_on, false to R.string.st_off),
+                            AerialSettings.flipClockDimText, AerialSettings::chooseFlipClockDimText,
+                        )
+                        Choices(
+                            R.string.st_flip_seconds, null, note,
+                            listOf(true to R.string.st_on, false to R.string.st_off),
+                            AerialSettings.flipClockSeconds, AerialSettings::chooseFlipClockSeconds,
+                        )
+                        if (AerialSettings.flipClockSeconds) Choices(
+                            R.string.st_flip_seconds_style, null, note,
+                            listOf(0 to R.string.st_flip_seconds_numbers, 1 to R.string.st_flip_seconds_colon),
+                            AerialSettings.flipClockSecondsStyle, AerialSettings::chooseFlipClockSecondsStyle,
+                        )
+                    }
                     // The firmware's screensaver starts on the firmware's timer: Aerial's delay
                     // did nothing there, and Xiaomi's 1 minute came before the 5 chosen (issue #675).
                     if (Wallpapers.screensaver == ScreensaverMode.System) SettingRow(R.string.ss_delay, null, note) {
@@ -674,7 +697,14 @@ private fun Group(note: String? = null, rows: @Composable ColumnScope.(note: (St
  * row took focus).
  */
 @Composable
-private fun SettingRow(label: Int, hint: String?, note: (String?) -> Unit, first: Boolean = false, control: @Composable () -> Unit) {
+private fun SettingRow(
+    label: Int,
+    hint: String?,
+    note: (String?) -> Unit,
+    first: Boolean = false,
+    reserveLabel: Boolean = false,
+    control: @Composable () -> Unit,
+) {
     var focused by remember { mutableStateOf(false) }
     LaunchedEffect(focused, hint) { if (focused) note(hint) }
     if (!first) Box(Modifier.padding(start = 18.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
@@ -690,8 +720,15 @@ private fun SettingRow(label: Int, hint: String?, note: (String?) -> Unit, first
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(stringResource(label), style = Type.Body, modifier = Modifier.weight(1f), maxLines = 1)
-        control()
+        if (reserveLabel) {
+            // The name is measured first and the chips take what is left: a row of them that
+            // outgrows its room may run off the sheet's edge, but never over the name.
+            BasicText(stringResource(label), style = Type.Body, modifier = Modifier.padding(end = 12.dp), maxLines = 1)
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) { control() }
+        } else {
+            BasicText(stringResource(label), style = Type.Body, modifier = Modifier.weight(1f), maxLines = 1)
+            control()
+        }
     }
 }
 
@@ -796,7 +833,7 @@ private fun Chip(
         )
         val fg = if (state.focused) Palette.OnFocus else Palette.Label
         Row(
-            Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp).padding(horizontal = if (compact) 15.dp else 20.dp),
+            Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp).padding(horizontal = if (compact) 10.dp else 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
         ) {
@@ -837,21 +874,27 @@ private fun ScreensaverChoice(onStart: () -> Unit, onFocusMode: (ScreensaverMode
         ScreensaverMode.Aerial to R.string.ss_aerial,
         ScreensaverMode.Photos to R.string.ss_photos,
         ScreensaverMode.Clock to R.string.ss_clock,
+        ScreensaverMode.FlipClock to R.string.ss_flip_clock,
         ScreensaverMode.Videos to R.string.ss_videos,
         ScreensaverMode.System to R.string.ss_system,
     ).let { if (sleep) it + (ScreensaverMode.Sleep to R.string.ss_sleep) else it }
     val hasStart = Wallpapers.screensaver != ScreensaverMode.Sleep
+    // Six kinds, seven with Standby, all on the row's one line: chips only tighten their side
+    // padding, and the name to their left is measured first, so it keeps its room.
+    val tight = modes.size >= 6
     // The choice first, then the action that tries it.
-    // Six choices with Standby: narrower chips and gaps, so the row's label keeps its room.
-    Row(horizontalArrangement = Arrangement.spacedBy(if (sleep) 8.dp else 10.dp)) {
+    // Right-aligned with one gap between every pair, the way the row reads left to right.
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         modes.forEachIndexed { index, (mode, label) ->
+            val text = stringResource(label)
+            // Two-character labels keep the standard pill padding (same as the "TV" sound option),
+            // while the longer labels stay tight so the whole row still fits on one line.
             Chip(
-                stringResource(label), on = Wallpapers.screensaver == mode, compact = sleep,
+                text, on = Wallpapers.screensaver == mode, compact = tight && text.length != 2,
                 onFocused = { onFocusMode(mode) },
                 rowStart = index == 0, rowEnd = !hasStart && index == modes.lastIndex,
             ) { Wallpapers.chooseScreensaver(mode) }
         }
-        if (!sleep) Spacer(Modifier.width(6.dp))
         // Nothing to try with Standby: starting it puts the TV to sleep. With its chip the row has
         // no room for "Start Now" in words (it wrapped to two lines and pushed the row's label out,
         // TCL MT5879): the play glyph alone then, still read out by its name.
@@ -864,7 +907,13 @@ private fun ScreensaverChoice(onStart: () -> Unit, onFocusMode: (ScreensaverMode
             val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.FillStrong, tween(140, easing = Motion.EaseOut), label = "ss-start")
             val fg = if (state.focused) Palette.OnFocus else Palette.Label
             Row(
-                Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp).then(if (sleep) Modifier.width(40.dp) else Modifier.padding(horizontal = 20.dp)),
+                Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp).then(
+                    when {
+                        sleep -> Modifier.width(40.dp)
+                        tight -> Modifier.padding(horizontal = 14.dp)
+                        else -> Modifier.padding(horizontal = 20.dp)
+                    },
+                ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (sleep) Arrangement.Center else Arrangement.spacedBy(8.dp),
             ) {

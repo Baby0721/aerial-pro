@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Aerial</string>
+    <string name="app_name">Aerial Pro</string>
     <string name="guard_name">Aerial Home Guard</string>
     <string name="guard_description">Keeps Aerial as your home screen on TVs that do not let you change it. Reads no screen content.</string>
 
@@ -103,6 +103,7 @@
     <string name="ss_aerial">Aerial</string>
     <string name="ss_photos">Photos</string>
     <string name="ss_clock">Clock</string>
+    <string name="ss_flip_clock">Flip clock</string>
     <string name="wp_phone_title">Set up from a phone or computer</string>
     <string name="wp_phone_body">Scan the code, or open the address below in a computer\'s browser, to send photos and videos, change app icons and set the weather\'s city. It must be on the same network as the TV.</string>
     <string name="wp_phone_offline">Connect the TV to a network to set it up from a phone or computer.</string>
@@ -141,6 +142,12 @@
     <string name="st_clock_hours_24">24-Hour</string>
     <string name="st_clock_hours_12">12-Hour</string>
     <string name="st_clock_hours_hint">As the TV follows the TV’s own time setting, and shows 24-hour time where it has none.</string>
+    <string name="st_flip_format">Clock format</string>
+    <string name="st_flip_dim">Dim clock digits</string>
+    <string name="st_flip_seconds">Seconds display</string>
+    <string name="st_flip_seconds_style">Seconds style</string>
+    <string name="st_flip_seconds_numbers">Numeric seconds</string>
+    <string name="st_flip_seconds_colon">Blinking colon</string>
     <string name="st_names">App Names</string>
     <string name="st_names_focused">Selected App</string>
     <string name="st_names_all">All Apps</string>
@@ -337,4 +344,5 @@
     <string name="ss_sleep">Standby</string>
     <string name="ss_sleep_hint">No screensaver: when the time comes, the TV goes to standby, as with its power button. Many TVs then wake only with the power button.</string>
     <string name="cc_update_to">Update to %1$s</string>
+    <string name="lunar_date_value">Lunar %1$s</string>
 </resources>

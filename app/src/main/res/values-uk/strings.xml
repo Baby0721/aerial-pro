@@ -95,6 +95,7 @@
     <string name="ss_aerial">Аерозйомка</string>
     <string name="ss_photos">Фото</string>
     <string name="ss_clock">Годинник</string>
+    <string name="ss_flip_clock">Перекидний годинник</string>
     <string name="wp_phone_title">Налаштування з телефона чи комп\'ютера</string>
     <string name="wp_phone_body">Відскануйте код або відкрийте адресу нижче в браузері комп\'ютера, щоб надсилати фото й відео, змінювати значки застосунків і вибирати місто для погоди. Пристрій і телевізор мають бути в одній мережі.</string>
     <string name="wp_phone_offline">Підключіть телевізор до мережі, щоб налаштувати його з телефона чи комп\'ютера.</string>
@@ -133,6 +134,12 @@
     <string name="st_clock_hours_24">24 години</string>
     <string name="st_clock_hours_12">12 годин</string>
     <string name="st_clock_hours_hint">«Як на ТБ» іде за налаштуванням часу телевізора, а якщо його немає, показує 24 години.</string>
+    <string name="st_flip_format">Формат годинника</string>
+    <string name="st_flip_dim">Приглушені цифри</string>
+    <string name="st_flip_seconds">Показувати секунди</string>
+    <string name="st_flip_seconds_style">Вигляд секунд</string>
+    <string name="st_flip_seconds_numbers">Цифри секунд</string>
+    <string name="st_flip_seconds_colon">Миготлива двокрапка</string>
     <string name="st_names">Назви застосунків</string>
     <string name="st_names_focused">Вибраний застосунок</string>
     <string name="st_names_all">Усі застосунки</string>
@@ -329,4 +336,5 @@
     <string name="ss_sleep">Сон</string>
     <string name="ss_sleep_hint">Без заставки: коли мине час, телевізор переходить у режим очікування, як від кнопки живлення. Багато телевізорів потім вмикаються лише кнопкою живлення.</string>
     <string name="cc_update_to">Оновити до %1$s</string>
+    <string name="lunar_date_value">Місячний календар: %1$s</string>
 </resources>

@@ -14,8 +14,26 @@ android {
     namespace = "app.orchard.tv"
     compileSdk = 36
 
+    // 改版包名：与官方 Aerial 不同的 applicationId，两个 App 可同时安装，各有独立的数据目录和
+    // 进程，互不影响。官方版不能覆盖升级它，它也不能覆盖官方版（签名、包名都不同）。
+    // 改这里时，res/xml/revival_account.xml 与 revival_sync.xml 的 android:accountType 必须
+    // 一起改（XML 里不能用占位符），否则构建会在这里报错停下。
+    val appId = (project.findProperty("appId") as String?) ?: "app.orchard.tv.mod"
+    run {
+        listOf("revival_account.xml", "revival_sync.xml").forEach { name ->
+            val f = file("src/main/res/xml/$name")
+            if (f.exists() && !f.readText().contains("android:accountType=\"$appId\"")) {
+                throw GradleException("$name 的 accountType 与 applicationId（$appId）不一致：请把 android:accountType 改成 $appId")
+            }
+        }
+    }
+
     defaultConfig {
-        applicationId = "app.orchard.tv"
+        applicationId = appId
+        // 给 Kotlin 代码用（Updates.canInstall），避免在源码里再写一遍包名。
+        buildConfigField("String", "APP_ID", "\"$appId\"")
+        // ConfigReceiver 的 ADB 广播名带上包名，两个 App 同时装时才不会一条广播两边都收到。
+        manifestPlaceholders["configAction"] = "$appId.CONFIG"
         // Android 5.0. Compose 1.10 and later need 6.0, so the Compose BOM below stays on 1.9.
         minSdk = 21
         targetSdk = 34

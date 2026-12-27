@@ -89,12 +89,14 @@ import kotlin.random.Random
 
 /**
  * Aerial's screensaver, shown on Home after a few idle minutes, before the firmware's
- * (ad-carrying) one would start. Four kinds, chosen in Personalize:
+ * (ad-carrying) one would start. Five kinds, chosen in Personalize:
  *
  * - Aerial: Apple TV's aerial films, streamed from Apple, with the place named as the camera moves.
  * - Photos: the owner's own photos (the daily ones when there are none), slowly drifting, each
  *   with where it was taken.
  * - Clock: a large clock over the wallpaper, moving once a minute so nothing burns in.
+ * - Flip clock: four large number cards over black that flip each minute, with the date and
+ *   weather in one still line under them (HaloTV's screensaver, ported).
  * - Videos: the owner's local films, uploaded from the phone page, playing silently offline.
  *
  * If the films cannot be reached, Aerial falls back to Photos. Left and right step to the previous
@@ -142,6 +144,7 @@ fun Screensaver(visible: Boolean, apps: List<AppEntry>, now: LocalDateTime, skip
                     },
                 )
                 ScreensaverMode.Photos -> PhotoSaver(now, skips.steps, remember { Wallpapers.screensaverPicture() })
+                ScreensaverMode.FlipClock -> FlipClockSaver(now)
                 ScreensaverMode.Clock, ScreensaverMode.System, ScreensaverMode.Sleep -> ClockSaver(apps, now)
                 ScreensaverMode.Videos -> if (videosFailed) PhotoSaver(now, skips.steps) else VideoSaver(skips.steps, leaving = !visible, onUnavailable = { videosFailed = true })
             }
@@ -157,14 +160,14 @@ class ScreensaverSkips {
     private val flow = MutableSharedFlow<Int>(extraBufferCapacity = 8)
     val steps: SharedFlow<Int> get() = flow
 
-    /** True if the screensaver took [event], both its down and its up. The clock has nothing to step through. */
+    /** True if the screensaver took [event], both its down and its up. The clock screensavers have nothing to step through. */
     fun onKey(event: KeyEvent): Boolean {
         val step = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> -1
             KeyEvent.KEYCODE_DPAD_RIGHT -> 1
             else -> return false
         }
-        if (Wallpapers.screensaver == ScreensaverMode.Clock) return false
+        if (Wallpapers.screensaver == ScreensaverMode.Clock || Wallpapers.screensaver == ScreensaverMode.FlipClock) return false
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) flow.tryEmit(step)
         return true
     }

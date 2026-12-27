@@ -184,6 +184,18 @@ object AerialSettings {
     /** The place name (or the daily picture's title) bottom left over the aerial and photo screensavers. */
     var screensaverCaption by mutableStateOf(true); private set
 
+    /** The flip clock screensaver (HaloTV's): 24- or 12-hour digits. */
+    var flipClock24Hour by mutableStateOf(true); private set
+
+    /** Whether the flip clock adds seconds beside the hour and minute cards. */
+    var flipClockSeconds by mutableStateOf(false); private set
+
+    /** The seconds' style: 0 digits after the cards, 1 the blinking colon between them. */
+    var flipClockSecondsStyle by mutableIntStateOf(0); private set
+
+    /** The flip clock's digits in a dimmer grey, for a dark room. */
+    var flipClockDimText by mutableStateOf(false); private set
+
     /** Every app's name under its tile, not only the focused one's (issue #28), the top row's on the glass plate too. */
     private var chosenAllNames by mutableStateOf(false)
 
@@ -263,6 +275,10 @@ object AerialSettings {
         showWeather = prefs.getBoolean("show_weather", true)
         screensaverClock = prefs.getBoolean("screensaver_clock", true)
         screensaverCaption = prefs.getBoolean("screensaver_caption", true)
+        flipClock24Hour = prefs.getBoolean("flip_clock_24_hour", clockHours != ClockHours.H12)
+        flipClockSeconds = prefs.getBoolean("flip_clock_seconds", false)
+        flipClockSecondsStyle = prefs.getInt("flip_clock_seconds_style", 0).coerceIn(0, 1)
+        flipClockDimText = prefs.getBoolean("flip_clock_dim_text", false)
         // Before 1.28 this was on or off; on meant whichever sounds Aerial played.
         uiSounds = UiSounds.of(prefs.getString("ui_sounds_kind", null)) ?: when {
             !prefs.getBoolean("ui_sounds", true) -> UiSounds.Off
@@ -393,6 +409,27 @@ object AerialSettings {
     fun chooseScreensaverCaption(on: Boolean) {
         screensaverCaption = on
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("screensaver_caption", on) }
+    }
+
+    fun chooseFlipClock24Hour(on: Boolean) {
+        flipClock24Hour = on
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("flip_clock_24_hour", on) }
+    }
+
+    fun chooseFlipClockSeconds(on: Boolean) {
+        flipClockSeconds = on
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("flip_clock_seconds", on) }
+    }
+
+    fun chooseFlipClockSecondsStyle(style: Int) {
+        if (style !in 0..1) return
+        flipClockSecondsStyle = style
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putInt("flip_clock_seconds_style", style) }
+    }
+
+    fun chooseFlipClockDimText(on: Boolean) {
+        flipClockDimText = on
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("flip_clock_dim_text", on) }
     }
 
     fun chooseBackStartsScreensaver(on: Boolean) {

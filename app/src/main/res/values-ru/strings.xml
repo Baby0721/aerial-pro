@@ -95,6 +95,7 @@
     <string name="ss_aerial">Аэросъёмка</string>
     <string name="ss_photos">Фото</string>
     <string name="ss_clock">Часы</string>
+    <string name="ss_flip_clock">Перекидные часы</string>
     <string name="wp_phone_title">Настройка с телефона или компьютера</string>
     <string name="wp_phone_body">Отсканируйте код или откройте адрес ниже в браузере компьютера, чтобы отправлять фото и видео, менять значки приложений и выбирать город для погоды. Устройство и телевизор должны быть в одной сети.</string>
     <string name="wp_phone_offline">Подключите телевизор к сети, чтобы настроить его с телефона или компьютера.</string>
@@ -133,6 +134,12 @@
     <string name="st_clock_hours_24">24 часа</string>
     <string name="st_clock_hours_12">12 часов</string>
     <string name="st_clock_hours_hint">«Как на ТВ» следует настройке времени телевизора, а если её нет, показывает 24 часа.</string>
+    <string name="st_flip_format">Формат часов</string>
+    <string name="st_flip_dim">Приглушённые цифры</string>
+    <string name="st_flip_seconds">Показывать секунды</string>
+    <string name="st_flip_seconds_style">Вид секунд</string>
+    <string name="st_flip_seconds_numbers">Цифры секунд</string>
+    <string name="st_flip_seconds_colon">Мигающее двоеточие</string>
     <string name="st_names">Названия приложений</string>
     <string name="st_names_focused">Выбранное приложение</string>
     <string name="st_names_all">Все приложения</string>
@@ -329,4 +336,5 @@
     <string name="ss_sleep">Сон</string>
     <string name="ss_sleep_hint">Без заставки: по истечении времени телевизор уходит в режим ожидания, как от кнопки питания. Многие телевизоры потом включаются только кнопкой питания.</string>
     <string name="cc_update_to">Обновить до %1$s</string>
+    <string name="lunar_date_value">Лунный календарь: %1$s</string>
 </resources>

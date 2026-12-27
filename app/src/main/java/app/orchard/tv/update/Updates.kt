@@ -50,8 +50,30 @@ import java.util.Locale
 object Updates {
     private const val TAG = "AerialUpdates"
     private const val PREFS = "updates"
-    private const val VERSION_URL = "https://aerial.qust.me/download/version.txt"
-    private const val NOTES_URL = "https://aerial.qust.me/download/notes.json"
+
+    /**
+     * 本仓库的 GitHub Release 地址。版本号、更新说明与 APK 都作为 Release 资产发布，
+     * 由 .github/workflows/build-release.yml 在合并上游后自动生成。
+     *
+     * 国内网络下 GitHub 可能不通，因此版本/说明额外走 jsDelivr 的 `updates` 分支
+     * （CI 会把 version.txt、notes.json 提交到该分支）；APK 再走 ghproxy 镜像。
+     * 不再使用 aerial.qust.me：官方 APK 包名/签名与本改版不同，verify() 会拒绝，
+     * 且官方版本可能比本改版更新，导致“有更新但装不上”的误提示。
+     */
+    private const val REPO = "https://github.com/Baby0721/aerial-pro"
+    private const val JSDELIVR = "https://cdn.jsdelivr.net/gh/Baby0721/aerial-pro@updates"
+
+    private val VERSION_URLS = listOf(
+        "$REPO/releases/latest/download/version.txt",
+        "$JSDELIVR/version.txt",
+    )
+    private val NOTES_URLS = listOf(
+        "$REPO/releases/latest/download/notes.json",
+        "$JSDELIVR/notes.json",
+    )
+
+    /** 扫码后手机打开的手动升级页面（GitHub Release 最新版）。 */
+    const val UPDATE_WEB_URL = "$REPO/releases/latest"
 
     /**
      * A source that delivers less than [STALL_BYTES] in [STALL_MS] is given up for the next one
@@ -95,7 +117,7 @@ object Updates {
         checker = UpdateCheck(
             scope = scope,
             lastSuccess = { prefs.getLong("checked_at", 0) },
-            read = { withContext(Dispatchers.IO) { read(VERSION_URL) } },
+            read = { withContext(Dispatchers.IO) { readAny(VERSION_URLS) } },
             save = { latest, checkedAt ->
                 prefs.edit { putString("latest", latest); putLong("checked_at", checkedAt) }
                 available = latest.takeIf { newer(it, current) }
@@ -148,7 +170,7 @@ object Updates {
         if (readingNotes) return
         readingNotes = true
         scope.launch {
-            val json = runCatching { withContext(Dispatchers.IO) { read(NOTES_URL) } }
+            val json = runCatching { withContext(Dispatchers.IO) { readAny(NOTES_URLS) } }
                 .onFailure { Log.i(TAG, "release notes: ${it.javaClass.simpleName}") }.getOrNull()
             readingNotes = false
             val parsed = json?.let { runCatching { ReleaseNotesParser.parse(it, current, latest, zh) }.getOrNull() }
@@ -170,13 +192,30 @@ object Updates {
         return false
     }
 
+    /** 依次尝试多个镜像源，返回第一个成功的响应；全部失败时抛出最后一个异常。 */
+    private fun readAny(urls: List<String>): String {
+        var last: Exception? = null
+        for (url in urls) {
+            try {
+                return read(url)
+            } catch (e: Exception) {
+                last = e
+                Log.w(TAG, "update source failed: $url (${e.javaClass.simpleName})")
+            }
+        }
+        throw last ?: java.io.IOException("no update source available")
+    }
+
     private fun read(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
         LegacyUpdateTls.configure(appContext, c)
         c.connectTimeout = 8_000
         c.readTimeout = 10_000
         return try {
-            c.inputStream.use { readBounded(it, MAX_TEXT_BYTES).decodeToString() }
+            // 去掉首尾空白/换行：version.txt 若被 CDN 或代理追加换行，
+            // 末段 "37\n" 会被 toIntOrNull 判为 0 而导致版本比较失败；
+            // 对 notes.json 而言，首尾空白本就可被 JSON 解析器忽略。
+            c.inputStream.use { readBounded(it, MAX_TEXT_BYTES).decodeToString().trim() }
         } finally {
             c.disconnect()
         }
@@ -225,8 +264,13 @@ object Updates {
         NotNewer,
     }
 
-    /** The official package. Copies renamed for one firmware (OPPO, see docs/devices) cannot update from the release. */
-    private const val PACKAGE = "app.orchard.tv"
+    /**
+     * This copy's own package. Was the official package name; a renamed build (applicationId in
+     * app/build.gradle.kts, e.g. the mod that installs beside the official Aerial) must still be
+     * able to update itself, so the check is against the id the APK was built with. The downloaded
+     * APK's package and signer are still compared with this copy's (verify, sameSigner).
+     */
+    private val PACKAGE = BuildConfig.APP_ID
 
     /** Whether this copy can update itself from the release at all. */
     fun canInstall(context: Context): Boolean = context.packageName == PACKAGE
@@ -646,7 +690,7 @@ object Updates {
      */
     @Volatile var testApk: File? = null
 
-    /** The website first (reachable in China), then GitHub. Returns the APK's info once it parses. */
+    /** GitHub Release 直连优先，失败再依次走 ghproxy 镜像。返回可解析的 APK 信息。 */
     private suspend fun downloadFrom(context: Context, file: File): PackageInfo? {
         testApk?.takeIf { it.isFile }?.let { test ->
             file.parentFile?.mkdirs()
@@ -655,9 +699,13 @@ object Updates {
             return verify(context, file)
         }
         val name = "aerial-${BuildConfig.FLAVOR}.apk"
+        // 本仓库 Release 优先；国内网络下 GitHub 直连可能失败，依次尝试 ghproxy 镜像。
+        // 官方站/上游仓库的 APK 包名或签名不同，verify() 会拒绝，因此不作为候选源。
+        val releaseUrl = "$REPO/releases/latest/download/$name"
         val sources = listOf(
-            "https://aerial.qust.me/download/$name",
-            "https://github.com/pengchujin/aerial-tv/releases/latest/download/$name",
+            releaseUrl,
+            "https://ghproxy.net/$releaseUrl",
+            "https://gh-proxy.com/$releaseUrl",
         )
         for (url in sources) {
             val ok = runCatching { download(url, file) }

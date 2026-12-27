@@ -95,6 +95,7 @@
     <string name="ss_aerial">Аэрожиын</string>
     <string name="ss_photos">Фотолар</string>
     <string name="ss_clock">Сағат</string>
+    <string name="ss_flip_clock">Аударылатын сағат</string>
     <string name="wp_phone_title">Телефоннан немесе компьютерден баптау</string>
     <string name="wp_phone_body">Фото мен бейнелерді жіберу, қолданба белгішелерін өзгерту және ауа райына арналған қаланы орнату үшін кодты сканерлеңіз немесе төмендегі мекенжайды компьютер браузерінде ашыңыз. Құрылғы мен теледидар бір желіде болуы керек.</string>
     <string name="wp_phone_offline">Телефоннан немесе компьютерден баптау үшін теледидарды желіге қосыңыз.</string>
@@ -133,6 +134,12 @@
     <string name="st_clock_hours_24">24 сағат</string>
     <string name="st_clock_hours_12">12 сағат</string>
     <string name="st_clock_hours_hint">«ТД сияқты» теледидардың уақыт параметріне сүйенеді, ол болмаса 24 сағатты көрсетеді.</string>
+    <string name="st_flip_format">Сағат пішімі</string>
+    <string name="st_flip_dim">Күңгірт цифрлар</string>
+    <string name="st_flip_seconds">Секундтарды көрсету</string>
+    <string name="st_flip_seconds_style">Секундтар көрінісі</string>
+    <string name="st_flip_seconds_numbers">Секунд сандары</string>
+    <string name="st_flip_seconds_colon">Жыпылықтайтын қос нүкте</string>
     <string name="st_names">Қолданба атаулары</string>
     <string name="st_names_focused">Таңдалған қолданба</string>
     <string name="st_names_all">Барлық қолданбалар</string>
@@ -329,4 +336,5 @@
     <string name="ss_sleep">Ұйқы</string>
     <string name="ss_sleep_hint">Экран сақтағышсыз: уақыт келгенде теледидар қуат түймесін басқандай күту режиміне өтеді. Көп теледидар кейін тек қуат түймесімен қосылады.</string>
     <string name="cc_update_to">%1$s нұсқасына жаңарту</string>
+    <string name="lunar_date_value">Ай күнтізбесі: %1$s</string>
 </resources>

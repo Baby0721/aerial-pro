@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Aerial Pro</string>
     <string name="guard_name">Aerial 桌面守护</string>
     <string name="guard_description">在不允许更换桌面的电视上，让 Aerial 保持为主屏幕。不会读取任何屏幕内容。</string>
 
@@ -102,6 +103,7 @@
     <string name="ss_aerial">航拍</string>
     <string name="ss_photos">照片</string>
     <string name="ss_clock">时钟</string>
+    <string name="ss_flip_clock">翻页时钟</string>
     <string name="wp_phone_title">用手机或电脑设置</string>
     <string name="wp_phone_body">扫码，或在电脑浏览器打开下面的地址，可以发照片和视频、更换 App 图标、设置天气城市。需要和电视连接同一网络。</string>
     <string name="wp_phone_offline">电视联网后即可用手机或电脑设置。</string>
@@ -140,6 +142,12 @@
     <string name="st_clock_hours_24">24 小时</string>
     <string name="st_clock_hours_12">12 小时</string>
     <string name="st_clock_hours_hint">跟随电视：按电视设置里的时间格式，没有设置时用 24 小时。</string>
+    <string name="st_flip_format">时间制式</string>
+    <string name="st_flip_dim">低亮文字</string>
+    <string name="st_flip_seconds">秒钟显示</string>
+    <string name="st_flip_seconds_style">秒钟样式</string>
+    <string name="st_flip_seconds_numbers">数字秒钟</string>
+    <string name="st_flip_seconds_colon">跳动冒号</string>
     <string name="st_names">App 名称</string>
     <string name="st_names_focused">只显示选中的</string>
     <string name="st_names_all">全部显示</string>
@@ -336,4 +344,5 @@
     <string name="ss_sleep">待机</string>
     <string name="ss_sleep_hint">不放屏保：时间到了让电视待机，和按电源键一样。很多电视之后只能用电源键开机。</string>
     <string name="cc_update_to">更新到 %1$s</string>
+    <string name="lunar_date_value">农历 %1$s</string>
 </resources>

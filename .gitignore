@@ -17,3 +17,15 @@ site/icons/
 
 # Wrangler state and the account cache (account id, e-mail).
 .wrangler/
+
+# Flip-clock digit sheet: the binary PNG is NOT committed. It is stored as base64 text in
+# tools/flip-clock-digits.png.b64 and decoded by CI (and locally) before the build.
+app/src/main/assets/flip-clock-digits.png
+
+# Generated in CI: published as Release assets and committed to the `updates` branch.
+version.txt
+notes.json
+dist/
+upstream-releases.json
+custom-notes.txt
+conflict-files.txt

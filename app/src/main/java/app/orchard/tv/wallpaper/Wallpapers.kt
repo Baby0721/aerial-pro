@@ -51,7 +51,7 @@ data class Wallpaper(
 
 /** System: none of Aerial's; the TV's own screensaver starts as the firmware has it (SystemScreensaver). */
 enum class ScreensaverMode(val key: String) {
-    Aerial("aerial"), Photos("photos"), Clock("clock"), Videos("videos"), System("system"),
+    Aerial("aerial"), Photos("photos"), Clock("clock"), FlipClock("flip_clock"), Videos("videos"), System("system"),
 
     /**
      * No screensaver: when the time comes the TV goes to sleep, through the guard
