@@ -22,8 +22,8 @@ name: Build and release
 #     1) https://github.com/Baby0721/aerial-pro/releases/latest/download/<file>
 #     2) https://cdn.jsdelivr.net/gh/Baby0721/aerial-pro@updates/<file>
 #   APK：
-#     - 手动下载：Aerial Pro v<版本>.apk / Aerial Pro v<版本>-guard.apk
-#     - 应用内 OTA 固定名：aerial-standard.apk / aerial-guard.apk（旧版客户端写死，不能改名）
+#     - 手动下载与应用内 OTA 均使用 Aerial Pro v<版本>.apk / Aerial Pro v<版本>-guard.apk
+#     - GitHub 下载 URL 中的空格会规范化为点号，客户端按 Aerial.Pro.v<版本>.apk 请求
 #     1) GitHub Releases 直连
 #     2) https://ghproxy.net/<github-url>
 #     3) https://gh-proxy.com/<github-url>
@@ -264,12 +264,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          # 手动下载用的版本化文件名：Aerial Pro v2.36.apk / Aerial Pro v2.36-guard.apk
+          # 手动下载与应用内 OTA 统一使用版本化文件名。
           cp app/build/outputs/apk/standard/release/app-standard-release.apk "dist/Aerial Pro ${TAG}.apk"
           cp app/build/outputs/apk/guard/release/app-guard-release.apk "dist/Aerial Pro ${TAG}-guard.apk"
-          # 应用内 OTA 固定文件名：已发布的旧版客户端按 aerial-<flavor>.apk 下载，不能改名。
-          cp app/build/outputs/apk/standard/release/app-standard-release.apk dist/aerial-standard.apk
-          cp app/build/outputs/apk/guard/release/app-guard-release.apk dist/aerial-guard.apk
           ls -lh dist/
 
       - name: Fetch upstream release notes
@@ -382,8 +379,6 @@ jobs:
           files: |
             dist/Aerial Pro ${{ steps.tag.outputs.tag }}.apk
             dist/Aerial Pro ${{ steps.tag.outputs.tag }}-guard.apk
-            dist/aerial-standard.apk
-            dist/aerial-guard.apk
             dist/version.txt
             dist/notes.json
           generate_release_notes: false

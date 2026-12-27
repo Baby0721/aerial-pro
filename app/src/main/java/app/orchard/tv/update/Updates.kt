@@ -698,7 +698,10 @@ object Updates {
             if (Build.VERSION.SDK_INT < 24) file.setReadable(true, false)
             return verify(context, file)
         }
-        val name = "aerial-${BuildConfig.FLAVOR}.apk"
+        val version = available?.takeIf { it.isNotBlank() } ?: current
+        val flavorSuffix = if (BuildConfig.FLAVOR == "guard") "-guard" else ""
+        // GitHub 会把资产文件名中的空格规范化为点号；下载 URL 必须使用规范化后的名称。
+        val name = "Aerial.Pro.v$version$flavorSuffix.apk"
         // 本仓库 Release 优先；国内网络下 GitHub 直连可能失败，依次尝试 ghproxy 镜像。
         // 官方站/上游仓库的 APK 包名或签名不同，verify() 会拒绝，因此不作为候选源。
         val releaseUrl = "$REPO/releases/latest/download/$name"
