@@ -21,7 +21,9 @@ name: Build and release
 #   version.txt / notes.json：
 #     1) https://github.com/Baby0721/aerial-pro/releases/latest/download/<file>
 #     2) https://cdn.jsdelivr.net/gh/Baby0721/aerial-pro@updates/<file>
-#   APK（aerial-standard.apk / aerial-guard.apk）：
+#   APK：
+#     - 手动下载：Aerial Pro v<版本>.apk / Aerial Pro v<版本>-guard.apk
+#     - 应用内 OTA 固定名：aerial-standard.apk / aerial-guard.apk（旧版客户端写死，不能改名）
 #     1) GitHub Releases 直连
 #     2) https://ghproxy.net/<github-url>
 #     3) https://gh-proxy.com/<github-url>
@@ -237,14 +239,6 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx1800m -XX:MaxMetaspaceSize=512m" \
             -Dkotlin.compiler.execution.strategy=in-process
 
-      - name: Rename APKs to the update names
-        run: |
-          set -euo pipefail
-          mkdir -p dist
-          cp app/build/outputs/apk/standard/release/app-standard-release.apk dist/aerial-standard.apk
-          cp app/build/outputs/apk/guard/release/app-guard-release.apk dist/aerial-guard.apk
-          ls -lh dist/
-
       - name: Determine release tag
         id: tag
         env:
@@ -263,6 +257,20 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "发布标签: $TAG"
+
+      - name: Rename APKs to release and update names
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          # 手动下载用的版本化文件名：Aerial Pro v2.36.apk / Aerial Pro v2.36-guard.apk
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk "dist/Aerial Pro ${TAG}.apk"
+          cp app/build/outputs/apk/guard/release/app-guard-release.apk "dist/Aerial Pro ${TAG}-guard.apk"
+          # 应用内 OTA 固定文件名：已发布的旧版客户端按 aerial-<flavor>.apk 下载，不能改名。
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk dist/aerial-standard.apk
+          cp app/build/outputs/apk/guard/release/app-guard-release.apk dist/aerial-guard.apk
+          ls -lh dist/
 
       - name: Fetch upstream release notes
         id: upstream_notes
@@ -341,8 +349,8 @@ jobs:
               echo ""
             fi
             echo "### 下载"
-            echo "- \`aerial-standard.apk\`：标准版（手机/普通电视）"
-            echo "- \`aerial-guard.apk\`：守护版（带后台保活）"
+            echo "- \`Aerial Pro ${TAG}.apk\`：标准版（手机/普通电视）"
+            echo "- \`Aerial Pro ${TAG}-guard.apk\`：守护版（带后台保活）"
             echo "- \`version.txt\` / \`notes.json\`：应用内更新使用的版本与说明"
             echo ""
             echo "### 安装说明"
@@ -358,6 +366,8 @@ jobs:
           name: Aerial Pro ${{ steps.tag.outputs.tag }}
           body_path: release-notes.md
           files: |
+            dist/Aerial Pro ${{ steps.tag.outputs.tag }}.apk
+            dist/Aerial Pro ${{ steps.tag.outputs.tag }}-guard.apk
             dist/aerial-standard.apk
             dist/aerial-guard.apk
             dist/version.txt
