@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -40,6 +41,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -813,6 +815,7 @@ private fun Chip(
     compact: Boolean = false,
     rowStart: Boolean = false,
     rowEnd: Boolean = false,
+    scale: Float = 1f,
     onClick: () -> Unit,
 ) {
     Pressable(
@@ -833,12 +836,13 @@ private fun Chip(
         )
         val fg = if (state.focused) Palette.OnFocus else Palette.Label
         Row(
-            Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp).padding(horizontal = if (compact) 10.dp else 20.dp),
+            Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp)
+                .padding(horizontal = (if (compact) 10.dp else 20.dp) * scale),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
+            horizontalArrangement = Arrangement.spacedBy((if (compact) 6.dp else 8.dp) * scale),
         ) {
-            if (on) GlyphIcon(Glyph.Check, fg, 14.dp)
-            BasicText(label, style = Type.Body.copy(color = fg))
+            if (on) GlyphIcon(Glyph.Check, fg, 14.dp * scale)
+            BasicText(label, style = Type.Body.copy(color = fg, fontSize = Type.Body.fontSize * scale))
         }
     }
 }
@@ -882,43 +886,81 @@ private fun ScreensaverChoice(onStart: () -> Unit, onFocusMode: (ScreensaverMode
     // Six kinds, seven with Standby, all on the row's one line: chips only tighten their side
     // padding, and the name to their left is measured first, so it keeps its room.
     val tight = modes.size >= 6
-    // The choice first, then the action that tries it.
-    // Right-aligned with one gap between every pair, the way the row reads left to right.
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        modes.forEachIndexed { index, (mode, label) ->
-            val text = stringResource(label)
-            // Two-character labels keep the standard pill padding (same as the "TV" sound option),
-            // while the longer labels stay tight so the whole row still fits on one line.
-            Chip(
-                text, on = Wallpapers.screensaver == mode, compact = tight && text.length != 2,
-                onFocused = { onFocusMode(mode) },
-                rowStart = index == 0, rowEnd = !hasStart && index == modes.lastIndex,
-            ) { Wallpapers.chooseScreensaver(mode) }
+    val start = stringResource(R.string.ss_start)
+    val modeTexts = modes.map { stringResource(it.second) }
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // Measure the whole single-line row at the normal size. If the available width is smaller,
+    // scale only its horizontal metrics and text down; the row stays one line and keeps its layout.
+    BoxWithConstraints {
+        val availablePx = with(density) { maxWidth.toPx() }
+        val scale = remember(availablePx, modeTexts, Wallpapers.screensaver, hasStart, sleep, tight) {
+            var totalPx = 0f
+            modeTexts.forEachIndexed { index, text ->
+                val textPx = textMeasurer.measure(text, Type.Body).size.width.toFloat()
+                val paddingDp = if (tight && text.length != 2) 10f else 20f
+                totalPx += textPx + with(density) { (paddingDp * 2f).dp.toPx() }
+                if (Wallpapers.screensaver == modes[index].first) {
+                    totalPx += with(density) { (14f + 6f).dp.toPx() }
+                }
+            }
+            if (hasStart) {
+                if (sleep) {
+                    totalPx += with(density) { 40.dp.toPx() }
+                } else {
+                    val startPx = textMeasurer.measure(start, Type.Body).size.width.toFloat()
+                    val paddingDp = if (tight) 14f else 20f
+                    totalPx += startPx + with(density) { (14f + 8f + paddingDp * 2f).dp.toPx() }
+                }
+            }
+            val itemCount = modes.size + if (hasStart) 1 else 0
+            totalPx += with(density) { ((itemCount - 1).coerceAtLeast(0) * 8f).dp.toPx() }
+            if (totalPx <= availablePx) 1f else availablePx / totalPx
         }
-        // Nothing to try with Standby: starting it puts the TV to sleep. With its chip the row has
-        // no room for "Start Now" in words (it wrapped to two lines and pushed the row's label out,
-        // TCL MT5879): the play glyph alone then, still read out by its name.
-        val start = stringResource(R.string.ss_start)
-        if (hasStart) Pressable(
-            onClick = onStart, focusedScale = 1.06f, label = start,
-            modifier = Modifier.focusProperties { right = FocusRequester.Cancel },
-        ) { state ->
-            LaunchedEffect(state.focused) { if (state.focused) onFocusMode(null) }
-            val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.FillStrong, tween(140, easing = Motion.EaseOut), label = "ss-start")
-            val fg = if (state.focused) Palette.OnFocus else Palette.Label
-            Row(
-                Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp).then(
-                    when {
-                        sleep -> Modifier.width(40.dp)
-                        tight -> Modifier.padding(horizontal = 14.dp)
-                        else -> Modifier.padding(horizontal = 20.dp)
-                    },
-                ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = if (sleep) Arrangement.Center else Arrangement.spacedBy(8.dp),
-            ) {
-                GlyphIcon(Glyph.Play, fg, 14.dp)
-                if (!sleep) BasicText(start, style = Type.Body.copy(color = fg), maxLines = 1)
+        // The choice first, then the action that tries it.
+        // Right-aligned with one gap between every pair, the way the row reads left to right.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp * scale, Alignment.End)) {
+            modes.forEachIndexed { index, (mode, _) ->
+                val text = modeTexts[index]
+                // Two-character labels keep the standard pill padding (same as the "TV" sound option),
+                // while the longer labels stay tight so the whole row still fits on one line.
+                Chip(
+                    text, on = Wallpapers.screensaver == mode, compact = tight && text.length != 2,
+                    onFocused = { onFocusMode(mode) },
+                    rowStart = index == 0, rowEnd = !hasStart && index == modes.lastIndex,
+                    scale = scale,
+                ) { Wallpapers.chooseScreensaver(mode) }
+            }
+            // Nothing to try with Standby: starting it puts the TV to sleep. With its chip the row has
+            // no room for "Start Now" in words (it wrapped to two lines and pushed the row's label out,
+            // TCL MT5879): the play glyph alone then, still read out by its name.
+            if (hasStart) Pressable(
+                onClick = onStart, focusedScale = 1.06f, label = start,
+                modifier = Modifier.focusProperties { right = FocusRequester.Cancel },
+            ) { state ->
+                LaunchedEffect(state.focused) { if (state.focused) onFocusMode(null) }
+                val bg by animateColorAsState(if (state.focused) Palette.Focus else Palette.FillStrong, tween(140, easing = Motion.EaseOut), label = "ss-start")
+                val fg = if (state.focused) Palette.OnFocus else Palette.Label
+                Row(
+                    Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp).then(
+                        when {
+                            sleep -> Modifier.width(40.dp * scale)
+                            tight -> Modifier.padding(horizontal = 14.dp * scale)
+                            else -> Modifier.padding(horizontal = 20.dp * scale)
+                        },
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = if (sleep) Arrangement.Center else Arrangement.spacedBy(8.dp * scale),
+                ) {
+                    GlyphIcon(Glyph.Play, fg, 14.dp * scale)
+                    if (!sleep) {
+                        BasicText(
+                            start,
+                            style = Type.Body.copy(color = fg, fontSize = Type.Body.fontSize * scale),
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
         }
     }
