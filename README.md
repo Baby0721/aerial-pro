@@ -2,7 +2,9 @@
 
 <img src="docs/brand/icon.png" width="96" alt="Aerial 图标">
 
-# Aerial
+# Aerial Pro
+
+用AI在原作者的基础上增加了屏保-翻页时钟
 
 **给国产电视的一块干净桌面。**
 
