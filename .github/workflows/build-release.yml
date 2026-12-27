@@ -5,7 +5,7 @@ name: Build and release
 # 2. Actions 页面手动 Run workflow：可指定要合并的上游 tag、发布标签和更新说明。
 # 3. 每天定时检查上游 pengchujin/aerial-tv 的最新 tag：发现新版本时，把上游改动
 #    与本仓库的本地定制（翻页时钟、Aerial Pro 改名、多源更新等）自动合并，
-#    编译两个 flavor，生成 version.txt / notes.json，发布 GitHub Release，
+#    编译两个 flavor，生成 version.txt / notes.json，发布 GitHub Release（仅上传 APK），
 #    并把这两个文本文件提交到 `updates` 分支供 jsDelivr 读取。
 #
 # 合并冲突时不会强行覆盖：工作流中止合并、在本仓库开 issue 列出冲突文件并失败，
@@ -362,7 +362,6 @@ jobs:
             echo "### 下载"
             echo "- \`Aerial Pro ${TAG}.apk\`：标准版（手机/普通电视）"
             echo "- \`Aerial Pro ${TAG}-guard.apk\`：守护版（带后台保活）"
-            echo "- \`version.txt\` / \`notes.json\`：应用内更新使用的版本与说明"
             echo ""
             echo "### 安装说明"
             echo "- 首次安装本仓库版本需手动安装一次；之后同签名版本可在应用内直接 OTA 升级。"
@@ -379,8 +378,6 @@ jobs:
           files: |
             dist/Aerial Pro ${{ steps.tag.outputs.tag }}.apk
             dist/Aerial Pro ${{ steps.tag.outputs.tag }}-guard.apk
-            dist/version.txt
-            dist/notes.json
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
