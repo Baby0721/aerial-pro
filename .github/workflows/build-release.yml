@@ -50,6 +50,11 @@ on:
         description: '本次更新说明（可选，会写入 Release 说明与 notes.json）'
         required: false
         default: ''
+      bump_patch:
+        description: '手动构建时在当前版本上再加一个 .（2.38.2 → 2.38.3）；填了 tag 时不需要'
+        required: false
+        type: boolean
+        default: true
       push_merge:
         description: '发布成功后是否把合并提交推回 main（定时任务默认开启；手动运行默认开启）'
         required: false
@@ -143,6 +148,26 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Bump patch for a manual build
+        # 手动构建（不改上游代码）：在当前版本上加一个 patch，2.38.2 → 2.38.3，
+        # 每次都是新 tag，不会和已经发过的版本撞车。
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upstream_tag == '' && inputs.tag == '' && inputs.bump_patch }}
+        run: |
+          set -euo pipefail
+          VN=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          MAJ=${VN%%.*}
+          REST=${VN#*.}
+          MIN=${REST%%.*}
+          if [ "$REST" = "$MIN" ]; then PATCH=0; else PATCH=${REST##*.}; fi
+          PATCH=$((PATCH + 1))
+          NEW="$MAJ.$MIN.$PATCH"
+          VC=$((MAJ * 10000 + MIN * 100 + PATCH))
+          sed -i "s/versionName = \"[^\"]*\"/versionName = \"$NEW\"/" app/build.gradle.kts
+          sed -i "s/versionCode = [0-9]*/versionCode = $VC/" app/build.gradle.kts
+          echo "手动构建版本：$NEW（versionCode $VC）"
+          git add app/build.gradle.kts
+          git commit -m "Bump to $NEW for a manual build"
+
       - name: Merge upstream tag
         id: merge
         env:
@@ -181,21 +206,23 @@ jobs:
           if git merge --no-edit "$UPSTREAM_TAG"; then
             echo "合并成功"
             printf '%s\n' "$UPSTREAM_TAG" > tools/upstream-merged.txt
-            # 版本号与上游脱钩：合并后如果 app 内的 versionName 对应的 tag 已经发过，
-            # 就把 minor +1、versionCode +1，保证这次发布是一个新的 tag。
-            VN=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
-            VC=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+            # 版本号跟随上游：基线就是上游 tag 的数字（v2.39 → 2.39）。
+            # 这个基线如果我们已经发过（自己的定制版），就往后加 patch：2.39.1、2.39.2…
+            BASE=${UPSTREAM_TAG#v}
+            MAJ=${BASE%%.*}
+            REST=${BASE#*.}
+            MIN=${REST%%.*}
+            if [ "$REST" = "$MIN" ]; then PATCH=0; else PATCH=${REST##*.}; fi
+            VN="$BASE"
             while git rev-parse -q --verify "refs/tags/v$VN" >/dev/null 2>&1 \
                   || gh api "repos/${{ github.repository }}/releases/tags/v$VN" >/dev/null 2>&1; do
-              MAJ=${VN%%.*}
-              REST=${VN#*.}
-              MIN=${REST%%.*}
-              VN="$MAJ.$((MIN + 1))"
-              VC=$((VC + 1))
+              PATCH=$((PATCH + 1))
+              VN="$MAJ.$MIN.$PATCH"
             done
+            VCODE=$((MAJ * 10000 + MIN * 100 + PATCH))
             sed -i "s/versionName = \"[^\"]*\"/versionName = \"$VN\"/" app/build.gradle.kts
-            sed -i "s/versionCode = [0-9]*/versionCode = $VC/" app/build.gradle.kts
-            echo "本次发布版本：$VN（versionCode $VC）"
+            sed -i "s/versionCode = [0-9]*/versionCode = $VCODE/" app/build.gradle.kts
+            echo "本次发布版本：$VN（versionCode $VCODE）"
             git add -A
             git commit -m "Release $VN after merging upstream $UPSTREAM_TAG"
             echo "merged=true" >> "$GITHUB_OUTPUT"
