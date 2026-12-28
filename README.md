@@ -203,4 +203,18 @@ curl -fsSL https://aerial.qust.me/install.sh | TV=192.168.1.20 bash -s restore
 - **提示不允许安装桌面类 App**：命令最后加 `-s guard`，或下载 [aerial-guard.apk](https://aerial.qust.me/download/aerial-guard.apk)。
 - **`KEEP_ADB=1` 是什么**：小米待机后会关掉 ADB，加上它 Aerial 会重新打开，方便以后升级。
 - **电视开了 ADB，电脑却连不上**：电脑上的代理或 VPN 开着 TUN 模式时，局域网连接可能被它接管，先关掉 TUN 再连（[#1923](https://github.com/pengchujin/aerial-tv/issues/1923)）。
-- **原来的桌面、会员、小爱、账号和有线电视还在吗**：都在。Aer
+- **原来的桌面、会员、小爱、账号和有线电视还在吗**：都在。Aerial 只换桌面，原来的桌面在 App 列表里（小米影视、PatchWall 从「桌面」磁贴进），小爱同学、小米账号、有线电视照常。开机广告是固件播的，去不掉。
+
+## 它怎么接管桌面
+
+国产电视大多只认自家桌面，待机时还会清理第三方 App。所以 Aerial 用一个无障碍服务，原桌面一出现就切回来（只看哪个窗口在前台，不读屏幕内容）；被清理后再靠通知监听让系统把它拉起来（不读通知）。老小米（Android 6）的桌面不报告窗口变化，守护改看系统的用量统计；有些酷开、创维固件不按标准方式启动桌面，守护也认得它们自己的桌面。原生 Android TV 上不需要这些，直接设成默认桌面就行。
+
+## 支持的机型
+
+✅ 能用　⚠️ 能用，有限制　❌ 暂时接管不了。大多来自用户反馈，带「笔记」的有详细记录。
+
+| 品牌 | 机型 | 系统 | 情况 |
+|---|---|---|---|
+| 小米 / Redmi | MiTV-MFTR0（Redmi X65 2026）、MFFU0、MTSU0（S65 Mini LED 2026 至尊版） | Android 14 | ✅ 日常使用（[MFTR0](docs/devices/xiaomi-mitv-mftr0.md)、[MFFU0](docs/devices/xiaomi-mitv-mffu0.md)、[MTSU0](docs/devices/xiaomi-mitv-mtsu0.md)） |
+| 小米 / Redmi | MiTV-ASTR0（红米 A Pro 75，HyperOS 2） | Android 11 | ✅ 主页键、重启、待机唤醒、音量亮度正常（[#1042](https://github.com/pengchujin/aerial-tv/issues/1042)）；机身只有 2 个 HDMI，固件登记了 4 个，下个版本只列 2 个；实体遥控器按主页键会先闪一下小米桌面（[#1517](https://github.com/pengchujin/aerial-tv/issues/1517)） |
+| 小米 / Redmi | MiTV-ASTR0（HyperOS，安卓 14 固件） | Android 14 | ✅ 主页键、断电重启、待机唤醒、信号源、音量亮度、航拍屏保、手机页都正常；开机先出几秒小米桌面再切
