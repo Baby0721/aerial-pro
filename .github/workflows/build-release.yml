@@ -98,12 +98,20 @@ jobs:
             exit 0
           fi
 
-          OWN=$(gh api "repos/${{ github.repository }}/releases/latest" \
-            --jq '.tag_name' 2>/dev/null || true)
-          echo "上游最新 tag: $UPSTREAM；本仓库最新 Release: ${OWN:-无}"
+          # 本仓库的版本号已与上游脱钩（上游 v2.37 之后我们是 2.38、2.39、2.40…），
+          # 不能拿上游 tag 和我们的 Release tag 比较，否则每天都会判成“有新版本”。
+          # 以 tools/upstream-merged.txt 记录的“已合并的上游 tag”为准。
+          MERGED=$(gh api "repos/${{ github.repository }}/contents/tools/upstream-merged.txt?ref=main" \
+            --jq '.content' 2>/dev/null | base64 -d 2>/dev/null | tr -d '[:space:]' || true)
+          if [ -z "$MERGED" ]; then
+            # 还没有记录文件时退回旧判断，避免第一天就重复合并。
+            MERGED=$(gh api "repos/${{ github.repository }}/releases/latest" \
+              --jq '.tag_name' 2>/dev/null || true)
+          fi
+          echo "上游最新 tag: $UPSTREAM；已合并的上游 tag: ${MERGED:-无}"
 
-          if [ -n "$OWN" ] && [ "$UPSTREAM" = "$OWN" ]; then
-            echo "已是最新，跳过"
+          if [ -n "$MERGED" ] && [ "$UPSTREAM" = "$MERGED" ]; then
+            echo "上游没有新版本，跳过"
             echo "should_build=false" >> "$GITHUB_OUTPUT"
           else
             echo "发现新版本 $UPSTREAM，开始合并与构建"
@@ -157,9 +165,39 @@ jobs:
             exit 1
           fi
 
+          # 这个上游 tag 可能已经被手动合并进 main（git merge 会说 Already up to date）。
+          # 那种情况下只补记录、不重新发布。
+          if git merge-base --is-ancestor "$UPSTREAM_TAG" HEAD; then
+            echo "上游 $UPSTREAM_TAG 已在 main 中，只补记录，不重新发布"
+            printf '%s\n' "$UPSTREAM_TAG" > tools/upstream-merged.txt
+            git add tools/upstream-merged.txt
+            git commit -m "Record upstream $UPSTREAM_TAG (already merged)" || true
+            echo "noop=true" >> "$GITHUB_OUTPUT"
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           echo "合并上游 $UPSTREAM_TAG 到当前分支"
           if git merge --no-edit "$UPSTREAM_TAG"; then
             echo "合并成功"
+            printf '%s\n' "$UPSTREAM_TAG" > tools/upstream-merged.txt
+            # 版本号与上游脱钩：合并后如果 app 内的 versionName 对应的 tag 已经发过，
+            # 就把 minor +1、versionCode +1，保证这次发布是一个新的 tag。
+            VN=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+            VC=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+            while git rev-parse -q --verify "refs/tags/v$VN" >/dev/null 2>&1 \
+                  || gh api "repos/${{ github.repository }}/releases/tags/v$VN" >/dev/null 2>&1; do
+              MAJ=${VN%%.*}
+              REST=${VN#*.}
+              MIN=${REST%%.*}
+              VN="$MAJ.$((MIN + 1))"
+              VC=$((VC + 1))
+            done
+            sed -i "s/versionName = \"[^\"]*\"/versionName = \"$VN\"/" app/build.gradle.kts
+            sed -i "s/versionCode = [0-9]*/versionCode = $VC/" app/build.gradle.kts
+            echo "本次发布版本：$VN（versionCode $VC）"
+            git add -A
+            git commit -m "Release $VN after merging upstream $UPSTREAM_TAG"
             echo "merged=true" >> "$GITHUB_OUTPUT"
           else
             echo "::error::合并 $UPSTREAM_TAG 出现冲突，中止并开 issue"
@@ -230,6 +268,7 @@ jobs:
           fi
 
       - name: Build standard and guard release APKs
+        if: steps.merge.outputs.noop != 'true'
         env:
           # 小内存 runner：单 worker、关闭 daemon、限制堆与 Metaspace，Kotlin 编译器进程内执行。
           GRADLE_OPTS: "-Xmx1800m -XX:MaxMetaspaceSize=512m"
@@ -241,6 +280,7 @@ jobs:
             -Dkotlin.compiler.execution.strategy=in-process
 
       - name: Determine release tag
+        if: steps.merge.outputs.noop != 'true'
         id: tag
         env:
           INPUT_TAG: ${{ inputs.tag }}
@@ -260,6 +300,7 @@ jobs:
           echo "发布标签: $TAG"
 
       - name: Rename APKs to release and update names
+        if: steps.merge.outputs.noop != 'true'
         env:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
@@ -271,6 +312,7 @@ jobs:
           ls -lh dist/
 
       - name: Fetch upstream release notes
+        if: steps.merge.outputs.noop != 'true'
         id: upstream_notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -286,6 +328,7 @@ jobs:
           fi
 
       - name: Write custom release notes
+        if: steps.merge.outputs.noop != 'true'
         id: custom_notes
         env:
           INPUT_NOTES: ${{ inputs.notes }}
@@ -315,6 +358,7 @@ jobs:
           echo "custom notes:"; cat custom-notes.txt
 
       - name: Generate version.txt and notes.json
+        if: steps.merge.outputs.noop != 'true'
         run: |
           set -euo pipefail
           ARGS=(--out-dir dist)
@@ -337,6 +381,7 @@ jobs:
           echo "--- notes.json ---"; cat dist/notes.json; echo
 
       - name: Build GitHub release body
+        if: steps.merge.outputs.noop != 'true'
         env:
           INPUT_NOTES: ${{ inputs.notes }}
           TAG: ${{ steps.tag.outputs.tag }}
@@ -371,6 +416,7 @@ jobs:
           } > release-notes.md
 
       - name: Create GitHub Release
+        if: steps.merge.outputs.noop != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
@@ -386,7 +432,8 @@ jobs:
       - name: Push merged main after successful release
         # 仅在 Release 创建成功后推送，避免构建失败时把未发布代码写入 main。
         # 定时任务默认推送；手动运行可取消勾选 push_merge 来关闭。
-        if: ${{ (github.event_name == 'schedule' || inputs.push_merge == true) && steps.merge.outputs.merged == 'true' }}
+        # noop（上游改动已手动合并、只补记录）也要推回，免得下次再判一遍。
+        if: ${{ (github.event_name == 'schedule' || inputs.push_merge == true) && (steps.merge.outputs.merged == 'true' || steps.merge.outputs.noop == 'true') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
