@@ -27,6 +27,7 @@ name: Build and release
 #     1) GitHub Releases 直连
 #     2) https://ghproxy.net/<github-url>
 #     3) https://gh-proxy.com/<github-url>
+#     4) https://ghfast.top/<github-url>
 #
 # 二进制 PNG 不入库：tools/flip-clock-digits.png.b64 是 base64 文本，
 # 编译前解码回 app/src/main/assets/flip-clock-digits.png（该路径已在 .gitignore）。
@@ -366,7 +367,7 @@ jobs:
             echo "### 安装说明"
             echo "- 首次安装本仓库版本需手动安装一次；之后同签名版本可在应用内直接 OTA 升级。"
             echo "- 签名与历史版本一致时才能覆盖安装；若提示签名不一致，请先卸载旧版。"
-            echo "- 国内网络若 GitHub 下载慢，应用会自动尝试 ghproxy 镜像；版本/说明会回退 jsDelivr。"
+            echo "- 国内网络若 GitHub 下载慢，应用会自动尝试 ghproxy、gh-proxy、ghfast 镜像；版本/说明会回退 jsDelivr。"
           } > release-notes.md
 
       - name: Create GitHub Release
@@ -428,3 +429,4 @@ jobs:
           # 尽力刷新 jsDelivr 缓存（分支引用的缓存可能有延迟，失败不影响发布）。
           curl -fsS "https://purge.jsdelivr.net/gh/Baby0721/aerial-pro@updates/version.txt" || true
           curl -fsS "https://purge.jsdelivr.net/gh/Baby0721/aerial-pro@updates/notes.json" || true
+
