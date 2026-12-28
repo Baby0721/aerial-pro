@@ -236,7 +236,7 @@ curl -fsSL https://aerial.qust.me/install.sh | TV=192.168.1.20 bash -s restore
 | 雷鸟 | 鹤 6 2027 款 55 英寸（T966D5 / AU01） | Android 14 | ⚠️ guard 版，把 `boot_app_componentname` 设成 Aerial 后重启进 Aerial，守护在；只试过一次重启（[#1185](https://github.com/pengchujin/aerial-tv/issues/1185)） |
 | TCL | 75V2（m7221） | Android 8 | ✅ 免 root，开机直达（[笔记](docs/devices/tcl-m7221-cn.md)） |
 | TCL | 55Q9（X5，m7221） | Android 8 | ✅ guard 版，主页键、重启、待机、音量亮度、屏保、手机页都正常；设置里 ADB 开关是隐藏的，要用遥控器打开（[#1371](https://github.com/pengchujin/aerial-tv/issues/1371)） |
-| TCL / 雷鸟 | 60A730U、55V2 Pro（x32a0）、65Q10E 与鹤 6（m7642）、75S365C、75Q10L | Android 5.1–14 | ✅ 60A730U 只能装 guard 版；55V2 Pro 先 `setprop persist.tcl.debug.installapk 1` 才能 adb 安装（[#620](https://github.com/pengchujin/aerial-tv/issues/620)；55V2 Pro 固件 20210121 拒装 standard（非 TCL 签名的桌面），装 guard，主页键约 5 秒回到 Aerial（[#1827](https://github.com/pengchujin/aerial-tv/issues/1827)） |
+| TCL / 雷鸟 | 60A730U、55V2 Pro（x32a0）、65Q10E 与鹤 6（m7642）、75S365C、75Q10L | Android 5.1–14 | ✅ 60A730U 只能装 guard 版；55V2 Pro 先 `setprop persist.tcl.debug.installapk 1` 才能 adb 安装（[#620](https://github.com/pengchujin/aerial-tv/issues/620；55V2 Pro 固件 20210121 拒装 standard（非 TCL 签名的桌面），装 guard，主页键约 5 秒回到 Aerial（[#1827](https://github.com/pengchujin/aerial-tv/issues/1827)） |
 | 雷鸟 | FF55S515D-E674（tcl_m7642） | Android 9 | ✅ 多屏互动安装 guard，主页键可接管；重启亮屏后先出原桌面再切入 Aerial，待机唤醒偶尔同样短暂切换（[实测与限制](docs/devices/ffalcon-55s515d.md)） |
 | 雷鸟 | 鹤 7 Pro 65R675C（tcl_mt5879_cn） | Android 11 | ✅ standard 被拒（`INSTALL_FAILED_VERIFICATION_FAILURE`），guard 走多屏互动；装好后开机组件指向 Aerial，重启直接进 Aerial，主页键回 Aerial（[#1432](https://github.com/pengchujin/aerial-tv/issues/1432)） |
 | TCL | Smart TV Pro（BeyondTV4，R51MT02） | Android 11 | ✅ 2.23 起信号源磁贴切到对应的口（固件读 `targetSource`），主页键回 Aerial（[#1878](https://github.com/pengchujin/aerial-tv/issues/1878)） |
@@ -279,3 +279,110 @@ curl -fsSL https://aerial.qust.me/install.sh | TV=192.168.1.20 bash -s restore
 | 乐视 | 超4 X55（f608） | Android 6 | ✅ 安装、开机自启、主页键接管；切到别的应用约 4 秒后被强停、返回先回原桌面约 4 秒；开机有固件原生广告（[笔记](docs/devices/letv-x4-55.md)、[#510](https://github.com/pengchujin/aerial-tv/issues/510)） |
 | 乐视 | 超3 X65（X65-168CQ） | Android 5.0.1 | ⚠️ 能装能显示；按主页键时系统会强杀第三方桌面，接管不稳定（[笔记](docs/devices/letv-x3-65.md)） |
 | 乐视 | C1S 机顶盒（刷 c1s v3.0.35s 精简固件） | Android 4.x | ✅ Aerial Lite 装得上；原厂固件打不开 ADB，要刷开了 ADB 的固件（[#1554](https://github.com/pengchujin/aerial-tv/issues/1554)） |
+| 乐视 | S50 Air（mstarnapoli） | Android 4.3 | ✅ Aerial Lite 1.53：主页键、断电重启、待机唤醒、信号源、屏保都正常；直接装时设不成默认桌面，报告人改了固件才行；控制中心的音量和亮度无效（[#2141](https://github.com/pengchujin/aerial-tv/issues/2141)） |
+| 海信 / Vidda | VIDAA 各型号 | Android 5–14 | ⚠️ 主页键能接管，开机多数先进聚好看；VIDAA C1 投影接管不了（[笔记](docs/devices/hisense-vidaa.md)） |
+| 海信 | 27GX 显示器（MT9655） | Android 14 | ✅ 开 ADB 要先在工厂菜单里把 To Fac 设成 M；界面按 1080p 绘制（[#1466](https://github.com/pengchujin/aerial-tv/issues/1466) [#1461](https://github.com/pengchujin/aerial-tv/issues/1461)） |
+| 海信 | 65E52D | Android 8 | ✅ 开机直接进 Aerial（[#672](https://github.com/pengchujin/aerial-tv/issues/672)） |
+| 海信 | 75E3F（VIDAA_TV，n62016） | Android 9 | ✅ 开机直接进 Aerial（[#847](https://github.com/pengchujin/aerial-tv/issues/847)） |
+| 海信 | 85U7Q（VIDAA_TV，MT9655） | Android 14 | ✅ 设两个海信属性（`persist.vt.use_home_pkg`、`persist.sys.boot.source_pkg`）后开机直达 Aerial，安装脚本 2.17 起两个都设；ADB 只有无线调试，要先配对；信号源列不出（[#1727](https://github.com/pengchujin/aerial-tv/issues/1727)） |
+| 海信 | E5Q Pro | Android 11 | ✅（[#790](https://github.com/pengchujin/aerial-tv/issues/790)） |
+| 海信 / Vidda | M2 Pro 高亮版（VIDAA_TV，VL5R-PRO，MT9653） | Android 11 | ✅ 开机直接进 Aerial；激光光源的亮度走 0–10 档，控制中心这一行能真调（[笔记](docs/devices/hisense-vidaa.md)） |
+| 海信 | 85U7G-PRO（MT9652） | Android 9 | ✅ APK 装完第一次按主页键选 Aerial、「始终」，开机直接进 Aerial，不用 ADB（[#886](https://github.com/pengchujin/aerial-tv/issues/886)） |
+| 海信 | VIDAA_TV（MSD6A348） | Android 4.4 | ✅ Aerial Lite，U 盘安装，主页键选「始终」即可；亮度调不了（[#769](https://github.com/pengchujin/aerial-tv/issues/769)） |
+| 海信 | LED47K600X3D（VIDAA_TV，MT5880） | Android 4.0.4 | ⚠️ Aerial Lite 能装能用，开机直接进；遥控器的主页、APP、VOD 键被固件走私有通道拉起自家界面，Aerial 接不到（[#913](https://github.com/pengchujin/aerial-tv/issues/913)） |
+| 海信 | VIDAA_TV（MT9603 / mt5873） | Android 11 | ✅ 开机、主页键、HDMI、待机唤醒都是 Aerial（[#1266](https://github.com/pengchujin/aerial-tv/issues/1266)） |
+| 海信 | VIDAA_TV（MT9655，VX5SPRO） | Android 14 | ✅ 开机直达 Aerial 要按[笔记](docs/devices/hisense-vidaa.md)设好 `persist.sys.boot.source_pkg`（[#1495](https://github.com/pengchujin/aerial-tv/issues/1495)） |
+| 海信 | VIDAA_TV（HZ55E3D-J，Hi3751V551） | Android 7 | ✅ U 盘装 standard 版可用（[#1298](https://github.com/pengchujin/aerial-tv/issues/1298)） |
+| 海信 | HZ55A65 | Android 7 | ✅ U 盘装 standard 版，主页键、开机、待机、信号源、屏保、手机页正常，音量亮度没确认（[#1545](https://github.com/pengchujin/aerial-tv/issues/1545)） |
+| 海信 | 85E7H（VIDAA_TV，MTK9652 / m7642） | Android 9 | ✅ Agent 安装后 Aerial 是默认桌面（[#1794](https://github.com/pengchujin/aerial-tv/issues/1794)） |
+| 海信 | VIDAA_TV（Hi3751V551） | Android 5.1.1 | ✅ Agent 写好 `persist.vt.use_home_pkg` 后开机直接进 Aerial；主页键会先闪一下聚好看再回 Aerial（[#1847](https://github.com/pengchujin/aerial-tv/issues/1847)） |
+| 海信 | VIDAA_TV（MT9653，E5Q_PRO，02.02.70.01） | Android 11 | ✅ 写好 `persist.vt.use_home_pkg` 后主页键不再闪原桌面，主页键、待机、重启都回 Aerial（[#1850](https://github.com/pengchujin/aerial-tv/issues/1850)） |
+| Vidda | X75 Ultra（75V7N-Ultra，VIDAA_TV，MT9653） | Android 11 | ✅ 设两个海信属性后开机直达 Aerial，待机唤醒约 1 秒切回；安装脚本下个版本起在安卓 11 上也设 `persist.sys.boot.source_pkg`（[#1788](https://github.com/pengchujin/aerial-tv/issues/1788)） |
+| Vidda | 65V1R-Pro | Android 14 | ✅ 主页键、开机、待机、信号源、亮度、屏保都正常（[#1295](https://github.com/pengchujin/aerial-tv/issues/1295)） |
+| Vidda | VL7R-PRO 4K 激光投影仪（MT9655，mt5877） | Android 14 | ✅ 主页键由守护稳定接管，开机先出聚好看约 2 秒后进 Aerial；勿动对焦马达 com.hisense.screen（[笔记](docs/devices/hisense-vidaa.md#vidda-vl7r-pro-激光投影仪mt9655mt5877安卓-141605报告人-agent-实测-199)、[#1605](https://github.com/pengchujin/aerial-tv/issues/1605)） |
+| 小米 | MiTV4C（小米电视 4C，MIUI TV 8.8.20） | Android 6.0.1 | ✅ 守护接管主页键，HDMI 1、2 能切换，亮度能调（[#2059](https://github.com/pengchujin/aerial-tv/issues/2059)） |
+| 小米 | MiTV-MTTP0（低内存） | Android 9 | ✅ 主页键、开机、待机、信号源通过；内存紧时回 Aerial 要几秒（[#1285](https://github.com/pengchujin/aerial-tv/issues/1285)） |
+| 夏普 | LCD-50SU671A | Android 6 | ✅ 要用 QuickShortcutMaker 打开 ADB |
+| 长虹 | CHiQ 43Q5T（ZLS70Hi5） | — | ❌ ADB 连上但不弹授权框，设置里没有无障碍入口，接管不了主页键；U 盘装上可以当普通 App 用（[#1262](https://github.com/pengchujin/aerial-tv/issues/1262)） |
+| 长虹 | Android TV（mst838） | Android 6 | ❌ 没有 `tv_input`，列不出信号源；电视设置是盖在当前 App 上的浮层；固件不认 ADB 模拟的主页键，实体遥控器没测；户主最后卸载了（[#1531](https://github.com/pengchujin/aerial-tv/issues/1531)） |
+| 长虹 | 65D7H Ultra（MT9655） | Android 14 | ⚠️ ADB 不弹授权框；报告人用长虹自己的系统接口把 Aerial 设成默认桌面，主页键、待机唤醒正常；要在电视管家里允许 Aerial 后台运行，否则按返回会停在长虹桌面（[#1409](https://github.com/pengchujin/aerial-tv/issues/1409)） |
+| 长虹 | 65D6SMini（ZH120，hisi660） | Android 12 | ✅ 报告人用长虹自己的系统接口 `ChSystemService` 把 `persist.sys.default_launcher` 设成 Aerial，冷启动和主页键直接是 Aerial，守护正常；这台出厂时 `device_provisioned=0`，开发者选项打不开，见[长虹笔记](docs/devices/changhong-hisi660.md)；待机唤醒、音量亮度没测（[#1751](https://github.com/pengchujin/aerial-tv/issues/1751)） |
+| 长虹 | 75T50H（ZH120） | Android 12 | ⚠️ 报告人把 `persist.sys.default_launcher` 设成 Aerial（和 65D6SMini 同一个长虹属性），主页键、待机唤醒、音量亮度、航拍屏保正常；断电重启后不是 Aerial，信号源切换不正常（[#1991](https://github.com/pengchujin/aerial-tv/issues/1991)） |
+| 荣耀 | 荣耀盒子 Pro（HiTV-M1，bigfish） | Android 5.1.1 | ⚠️ 固件在待机和按主页键时强停 Aerial、解绑守护；报告人把 `boot_app_mode` 设成 `boot_launcher`、`boot_app_componentname` 设成 Aerial，并开 `guard_off_in_standby` 后，开机直接进 Aerial、主页键回 Aerial，唤醒先放约 4 秒广告，约 8 秒后回 Aerial（[#2039](https://github.com/pengchujin/aerial-tv/issues/2039)） |
+| 创维数字 | Q5044（cupid-p2） | Android 10 | ✅ 守护接管，主页键（含从系统设置）回 Aerial，断电复电、重启后回 Aerial；待机唤醒没测完，没有信号源（[#2019](https://github.com/pengchujin/aerial-tv/issues/2019)） |
+| OPPO | S1（`OPPOCNM950`，MT9950） | Android 9 | ✅ 直接装 guard 版，主页键、屏保正常；固件不让装 standard 版。不要照 K9 的办法改包名（[#664](https://github.com/pengchujin/aerial-tv/issues/664)） |
+| OPPO | K9 | Android 9 | ⚠️ 要改包名才能装（[笔记](docs/devices/oppo-coloros-tv.md)） |
+| 极米 | RS20 Pro Max（XGIMI TV DOHKO，horse_popular） | Android 14 | ✅ guard 守护接管，主页键、待机唤醒、重启都回 Aerial，1.98 起 HDMI 1 / 2 一次点击直达；重启后固件收回悬浮窗授权，不影响开机进 Aerial；信号源当壁纸拿不到画面（固件只给自家播放器推流）（[#1483](https://github.com/pengchujin/aerial-tv/issues/1483)） |
+| 极米 | Z9X 4K 高亮版（goat_elegant） | Android 13 | ⚠️ 1.76 有限实测：初次显示、UID app-op 与重启前台恢复；启动画面和待机仍待验（[笔记](docs/devices/xgimi-z9x-4k.md)） |
+| 极米 | Z7X、m7642 | Android 9 | ✅ Z7X 要用第三方工具打开 ADB（[笔记](docs/devices/xgimi-z7x.md)） |
+| 极米 | 神灯 L1（m7642，pig_chivalrous） | Android 9 | ✅ 默认桌面开机后会丢，报告人的双规则办法见[笔记](docs/devices/xgimi-z7x.md)（[#767](https://github.com/pengchujin/aerial-tv/issues/767)） |
+| 极米 | H3S、AG111（Product_ym01，m7642，pig_chivalrous） | Android 9 | ✅ H3S：全新装 Aerial 即可，1.97 起已适配，不用再设双规则；已经设过的，把 HOME 首选记录清空（宽窄都不写，步骤见 [docs/devices/xgimi-h3.md](docs/devices/xgimi-h3.md)）后重启最稳。原因：双 HOME 记录会被固件作废，作废后按主页键落到极米的选择框，没有 [#1523](https://github.com/pengchujin/aerial-tv/pull/1523) 就要卡安卓的 5 秒切换保护、中途闪一下原桌面。现在开机靠守护兜底（[#1449](https://github.com/pengchujin/aerial-tv/pull/1449)）、主页键靠 #1523，Aerial 前台 0.19–0.35 秒（[#1474](https://github.com/pengchujin/aerial-tv/issues/1474) 复测）。AG111 未复测 |
+| 极米 | H6 高亮定焦版（pig_chivalrous，m7642） | Android 9 | ✅ 冷开机先黑约 2 秒、再出极米的桌面选择框约 2 秒，之后进 Aerial（[#1868](https://github.com/pengchujin/aerial-tv/issues/1868)） |
+| 极米 | Halo 海外版（Android TV，Amlogic tl1） | Android 9 | ✅ 2.23 起可用（2.22 及以前每次打开 1 秒就崩，极米亮度接口在这台固件上 native 崩溃，报告人已确认修好）（[#1867](https://github.com/pengchujin/aerial-tv/issues/1867)） |
+| 极米 | RS30 Pro 国行（XGIMI TV DOHKO，horse_popular） | Android 14 | ✅ 主页键、断电重启、待机唤醒都回 Aerial；只靠守护时主页键先闪极米桌面，`set-home-activity` 设成默认桌面后不闪；信号源、音量亮度、屏保没测（[#1907](https://github.com/pengchujin/aerial-tv/issues/1907)） |
+| 极米 | H5（AG122，m7642，pig_chivalrous，固件 xgimi02292304） | Android 9 | ⚠️ 用安装命令装完后重启会黑屏（默认桌面记录被固件丢掉、开机卡住），ADB 打开一次极米桌面能恢复；报告人只留不带 DEFAULT 的规则加守护能开机进 Aerial（[笔记](docs/devices/xgimi-z7x.md)、[#1357](https://github.com/pengchujin/aerial-tv/issues/1357)） |
+| 极米 | Z6X 第四代（XK03U / ironman / m7221） | Android 8 | ⚠️ HDMI1 列表与切换已实测，未测视频输出；2GB 机型后台约 15–45 秒被杀、开机默认桌面被改回极米（[笔记](docs/devices/xgimi-xk03u-android8.md)） |
+| 极米 | H3、m7221 | Android 8 | ✅ 要用第三方工具打开 ADB；开机和屏保与 Z7X 一致（[笔记](docs/devices/xgimi-h3.md)） |
+| 大眼橙 | X7、X7D 投影仪 | Android 9 / 5.1 | ✅ HDMI 里按主页键可以回到 Apple TV 主屏幕（[笔记](docs/devices/obe-x7.md)） |
+| 大眼橙 | OBE_R3Ultra 高亮版（投影仪，MT5879） | Android 11 | ✅ 开发者选项里只有「USB 调试」，打开后 adbd 直接监听 5555；按主页键先落固件的优酷桌面，约 13 秒后由守护切回（[笔记](docs/devices/obe-r3-ultra.md)） |
+| 大眼橙 | C2 Ultra（投影仪） | Android 9 | ✅ 用户实测主页键、开机、待机唤醒、信号源、音量亮度、屏保都正常；ADB 要先装好 Aerial，从控制中心「设置」进安卓原生设置里打开（#1642） |
+| 大眼橙 | X30 Ultra（投影仪） | Android 12 | ✅ 2.35 实测主页键、断电重启、待机、音量亮度、屏保、手机页都正常；冷启动先停在系统的过渡页约 5–6 秒；系统不列信号源，没有信号源磁贴（[#2111](https://github.com/pengchujin/aerial-tv/issues/2111)） |
+| 腾讯极光盒子 | 6 / 6SE / 7S | Android 10 / 14 | ✅ 6 正常；⚠️ 7S 开机停在原桌面（[笔记](docs/devices/tencent-aurora-box.md)） |
+| 当贝 | 盒子 Max1、H5，哈趣 K2（当贝 OS） | Android 9 | ✅ |
+| 当贝 | H3S 盒子（RK3566） | Android 11 | ⚠️ 固件按主页键时强停第三方 App，Aerial 要 7–12 秒才回来（[#849](https://github.com/pengchujin/aerial-tv/issues/849)） |
+| 当贝 | 盒子 Max1（DBBOX5C） | Android 11 | ⚠️ 和 H3S 一样，固件按主页键时强停第三方 App，Aerial 约 10 秒才回来（[#1245](https://github.com/pengchujin/aerial-tv/issues/1245)） |
+| 当贝 | DBX5S Pro 投影（MT5879） | Android 11 | ⚠️ 待机后整机断网；冷启动先停在电视信号源界面，按主页键回 Aerial（[#1453](https://github.com/pengchujin/aerial-tv/issues/1453) [#1454](https://github.com/pengchujin/aerial-tv/issues/1454)） |
+| 当贝 | F3 投影仪 | Android 6 | ⚠️ 固件 V2.1.5.2 上全部正常（[#1145](https://github.com/pengchujin/aerial-tv/issues/1145)）；之后的固件不让第三方当桌面，也没有无障碍服务（[#789](https://github.com/pengchujin/aerial-tv/issues/789)） |
+| 中国移动 | CM101s 盒子（Hi3798MV100） | Android 4.4.2 | ✅ Aerial Lite，一行命令安装（[#1052](https://github.com/pengchujin/aerial-tv/issues/1052)） |
+| 坚果 | S621 | Android 13 | ❌ 固件不让写无障碍设置，主页键接管不了（[#793](https://github.com/pengchujin/aerial-tv/issues/793)） |
+| 爱普生 | DTP9733 投影仪 | Android 11 | ✅ |
+| 影科 | T8 投影仪（KKTV-Android-TV-350，RK3128） | Android 7.1（固件标 9.0） | ✅ 打不开 ADB，U 盘装 standard，按主页键时选 Aerial、再选「始终」（[#1706](https://github.com/pengchujin/aerial-tv/issues/1706)） |
+| 东芝 | 55U3800C（tsbU6800C，MStar m7221） | Android 8 | ✅ guard 版，全部正常；USB 调试授权框不弹时整机重启一次再开 ADB（[#1687](https://github.com/pengchujin/aerial-tv/issues/1687)） |
+| 志影 / 喜瑞 | HS350 投影仪（海思，YunOS） | Android 9 | ⚠️ 固件强停退到后台的第三方 App，从别的 App 按主页键要 10–30 秒才回 Aerial；不是用安装脚本装的要补两条授权（[#853](https://github.com/pengchujin/aerial-tv/issues/853)） |
+| 其他盒子 | CM311-1（改版 ATV）、PPTV K55U27、HK1 Box（S905X3） | Android 9 | ✅ HK1 Box 设成默认桌面即可（[#838](https://github.com/pengchujin/aerial-tv/issues/838)） |
+| 其他盒子 | TX9S（Amlogic）、S905L3A（移动魔百盒刷机） | Android 9 / 11 | ✅ 设成默认桌面即可；用安装命令装才有守护的复活授权（[#1861](https://github.com/pengchujin/aerial-tv/issues/1861)、[#1863](https://github.com/pengchujin/aerial-tv/issues/1863)） |
+| 斐讯 | T1 盒子（S912） | Android 7.1.2 | ✅ 第一排往下进全部 App 时有点卡，可在 个性化 → 效果 选「流畅」（[#876](https://github.com/pengchujin/aerial-tv/issues/876)） |
+
+- **Android 4.0–4.4**：用 [Aerial Lite](#lite)（第一版，测试版）。
+- **不支持**：LG webOS、三星 Tizen、不带安卓兼容的华为鸿蒙智慧屏（HarmonyOS 4 带安卓 10 的 Vision 86 能用，见上表），以及 Android 4.0 以前的系统。
+- **打不开 ADB**：老乐视、荣耀智慧屏、老康佳（看不到版本号）。
+- **老电视或内存小的电视会卡**：1.48 起自动改用「流畅」效果（面板用纯色、去掉高光），也可以在 个性化 → 效果 里手动选。
+
+<a id="adapt"></a>
+
+### 装好了，但有地方不对？帮 Aerial 适配你的电视
+
+按主页键回到原桌面、待机或开机后停在原桌面、信号源打开的口不对、亮度条没反应，选一种方式：
+
+**1. 交给 Agent（最省事）**：发给能在电脑上运行命令的 Agent。它会自检，能改的当场改好（比如信号源编号），最后整理成一份报告，你看过再提交。
+
+```text
+请按 https://aerial.qust.me/adapt.md 给我的电视做 Aerial 适配。
+电视 IP：<电视IP>
+哪里不对：<比如：按主页键回到原桌面 / HDMI 2 打开的是 HDMI 1 / 待机后停在原桌面>
+
+请先完整读完说明再动手，在我的电脑上亲自运行命令，不要只把步骤告诉我。
+待机测试、重启电视之前先问我；不要卸载或停用任何系统应用。
+最后把整理好的报告给我看，我同意后再提交到 GitHub。
+```
+
+**2. 用手机提交**：控制中心 → 个性化，扫二维码，手机页最下面「反馈问题 → 显示诊断信息 → 去 GitHub 反馈」。型号和版本会自动填进[机型适配模板](https://github.com/pengchujin/aerial-tv/issues/new?template=device.yml)，诊断信息自动复制，粘贴进去就行。
+
+电脑上也可以自己跑：`curl -fsSL https://aerial.qust.me/tools/report.sh | TV=<电视IP> bash`（只读）和 `curl -fsSL https://aerial.qust.me/tools/selftest.sh | TV=<电视IP> bash`（按主页键、打开设置，看 Aerial 能不能回来），把两份输出贴进模板。诊断信息不含账号、IP、Wi-Fi 名称和 App 列表。你的电视能正常用，也欢迎用[实测可用模板](https://github.com/pengchujin/aerial-tv/issues/new?template=works.yml)告诉大家。
+
+## 开发
+
+需要 JDK 17、Android SDK 36。
+
+```bash
+./gradlew assembleStandardRelease assembleGuardRelease
+BUILD=1 KEEP_ADB=1 TV=<电视IP> tools/install.sh
+```
+
+代码结构见 [ARCHITECTURE.md](docs/ARCHITECTURE.md)，现状和规则见 [HANDOFF.md](docs/HANDOFF.md)，各机型笔记在 [docs/devices/](docs/devices/)。
+
+## 许可
+
+[MIT](LICENSE)。Inter 字体使用 [SIL Open Font License](FONT-LICENSE-OFL.txt)。系统 App 的图标用的是 [Material Symbols](https://github.com/google/material-design-icons)（Apache 2.0）。图标库里的磁贴图归各自的作者：[le5inioo](https://github.com/le5inioo) 画的那套来自 [#706](https://github.com/pengchujin/aerial-tv/issues/706)（原图和名字见他的 [aerial-mitv-mftr0](https://github.com/le5inioo/aerial-mitv-mftr0/tree/main/docs/tile-icons)，MIT），tvOS 版图标和当贝桌面的图归各 App 和当贝，手机页上每张图都注明了来源。天气用的国内城市表来自 [GeoNames](https://www.geonames.org)（CC BY 4.0），天气数据来自 [Open-Meteo](https://open-meteo.com)。
+
+Aerial 是独立的开源项目，与 Apple、小米、TCL 等公司无关。航拍影片版权归 Apple，由 Apple 的服务器直接播放；每日精选图片来自必应。
