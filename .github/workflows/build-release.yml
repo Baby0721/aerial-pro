@@ -203,7 +203,64 @@ jobs:
           fi
 
           echo "合并上游 $UPSTREAM_TAG 到当前分支"
-          if git merge --no-edit "$UPSTREAM_TAG"; then
+          set +e
+          git merge --no-edit "$UPSTREAM_TAG"
+          MERGE_RC=$?
+          set -e
+
+          if [ "$MERGE_RC" -ne 0 ]; then
+            # 只有两处是预期冲突：app/build.gradle.kts 的版本行（版本号由我们自己定）和
+            # README.md（我们自己的说明）。这两处按固定一侧自动解决，别的文件冲突仍然人工处理。
+            CONFLICTS=$(git diff --name-only --diff-filter=U | sort)
+            echo "冲突文件：$(echo "$CONFLICTS" | tr '\n' ' ')"
+            UNKNOWN=""
+            for f in $CONFLICTS; do
+              case "$f" in
+                app/build.gradle.kts) python3 tools/resolve-conflict.py "$f" theirs ;;
+                README.md)            python3 tools/resolve-conflict.py "$f" ours ;;
+                *) UNKNOWN="$UNKNOWN $f" ;;
+              esac
+            done
+            if [ -n "$UNKNOWN" ]; then
+              echo "::error::合并 $UPSTREAM_TAG 出现需要人工解决的冲突：$UNKNOWN"
+              git diff --name-only --diff-filter=U > conflict-files.txt || true
+              git merge --abort || true
+
+              {
+                echo "上游发布了 $UPSTREAM_TAG，但自动合并与本地定制冲突，需要人工解决。"
+                echo ""
+                echo "## 冲突文件"
+                if [ -s conflict-files.txt ]; then
+                  while IFS= read -r f; do echo "- \`$f\`"; done < conflict-files.txt
+                else
+                  echo "（未能列出冲突文件，请查看 Actions 日志）"
+                fi
+                echo ""
+                echo "## 处理方法"
+                echo '```bash'
+                echo "git fetch upstream --tags"
+                echo "git merge $UPSTREAM_TAG"
+                echo "# 解决冲突后："
+                echo "git add -A && git commit"
+                echo "git push origin main"
+                echo '```'
+                echo ""
+                echo "解决后重新运行本工作流（可在 workflow_dispatch 中填写 upstream_tag=$UPSTREAM_TAG）。"
+              } > issue-body.md
+
+              gh issue create \
+                --title "上游 $UPSTREAM_TAG 合并冲突，需人工解决" \
+                --body-file issue-body.md || \
+                echo "::warning::创建 issue 失败，请查看日志中的冲突文件"
+              exit 1
+            fi
+            git add -A
+            git commit -q --no-edit
+            echo "版本行/README 冲突已按规则解决，合并完成"
+            MERGE_RC=0
+          fi
+
+          if [ "$MERGE_RC" -eq 0 ]; then
             echo "合并成功"
             printf '%s\n' "$UPSTREAM_TAG" > tools/upstream-merged.txt
             # 版本号跟随上游：基线就是上游 tag 的数字（v2.39 → 2.39）。
@@ -226,39 +283,6 @@ jobs:
             git add -A
             git commit -m "Release $VN after merging upstream $UPSTREAM_TAG"
             echo "merged=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::合并 $UPSTREAM_TAG 出现冲突，中止并开 issue"
-            git diff --name-only --diff-filter=U > conflict-files.txt || true
-            git merge --abort || true
-
-            {
-              echo "上游发布了 $UPSTREAM_TAG，但自动合并与本地定制冲突，需要人工解决。"
-              echo ""
-              echo "## 冲突文件"
-              if [ -s conflict-files.txt ]; then
-                while IFS= read -r f; do echo "- \`$f\`"; done < conflict-files.txt
-              else
-                echo "（未能列出冲突文件，请查看 Actions 日志）"
-              fi
-              echo ""
-              echo "## 处理方法"
-              echo '```bash'
-              echo "git fetch upstream --tags"
-              echo "git merge $UPSTREAM_TAG"
-              echo "# 解决冲突后："
-              echo "git add -A && git commit"
-              echo "git push origin main"
-              echo '```'
-              echo ""
-              echo "解决后重新运行本工作流（可在 workflow_dispatch 中填写 upstream_tag=$UPSTREAM_TAG）。"
-            } > issue-body.md
-
-            gh issue create \
-              --title "上游 $UPSTREAM_TAG 合并冲突，需人工解决" \
-              --body-file issue-body.md \
-              --label "merge-conflict" || \
-              echo "::warning::创建 issue 失败，请查看日志中的冲突文件"
-            exit 1
           fi
 
       - name: Decode flip-clock digits PNG from base64
