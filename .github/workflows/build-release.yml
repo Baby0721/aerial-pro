@@ -149,6 +149,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Bump patch for a manual build
+        id: bump
         # 手动构建（不改上游代码）：在当前版本上加一个 patch，2.38.2 → 2.38.3，
         # 每次都是新 tag，不会和已经发过的版本撞车。
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.upstream_tag == '' && inputs.tag == '' && inputs.bump_patch }}
@@ -370,6 +371,9 @@ jobs:
           # 手动下载与应用内 OTA 统一使用版本化文件名。
           cp app/build/outputs/apk/standard/release/app-standard-release.apk "dist/Aerial Pro ${TAG}.apk"
           cp app/build/outputs/apk/guard/release/app-guard-release.apk "dist/Aerial Pro ${TAG}-guard.apk"
+          # 固定文件名副本：/releases/latest/download/AerialPro.apk 永远指向最新版，供扫码页一行命令使用。
+          cp "dist/Aerial Pro ${TAG}.apk" dist/AerialPro.apk
+          cp "dist/Aerial Pro ${TAG}-guard.apk" dist/AerialPro-guard.apk
           ls -lh dist/
 
       - name: Fetch upstream release notes
@@ -486,6 +490,8 @@ jobs:
           files: |
             dist/Aerial Pro ${{ steps.tag.outputs.tag }}.apk
             dist/Aerial Pro ${{ steps.tag.outputs.tag }}-guard.apk
+            dist/AerialPro.apk
+            dist/AerialPro-guard.apk
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -494,7 +500,7 @@ jobs:
         # 仅在 Release 创建成功后推送，避免构建失败时把未发布代码写入 main。
         # 定时任务默认推送；手动运行可取消勾选 push_merge 来关闭。
         # noop（上游改动已手动合并、只补记录）也要推回，免得下次再判一遍。
-        if: ${{ (github.event_name == 'schedule' || inputs.push_merge == true) && (steps.merge.outputs.merged == 'true' || steps.merge.outputs.noop == 'true') }}
+        if: ${{ (github.event_name == 'schedule' || inputs.push_merge) && (steps.merge.outputs.merged == 'true' || steps.merge.outputs.noop == 'true' || steps.bump.outcome == 'success') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

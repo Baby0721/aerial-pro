@@ -84,7 +84,8 @@ object Updates {
     )
 
     /** 扫码后手机打开的手动升级页面（GitHub Release 最新版）。 */
-    const val UPDATE_WEB_URL = "$REPO/releases/latest"
+    // 自己的扫码页（GitHub Pages），解析 #setup=1&v=…&tv=… 给出安装命令与提示词
+    const val UPDATE_WEB_URL = "https://baby0721.github.io/aerial-pro/update/"
 
     /**
      * A source that delivers less than [STALL_BYTES] in [STALL_MS] is given up for the next one

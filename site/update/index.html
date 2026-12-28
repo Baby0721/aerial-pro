@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>升级 Aerial · Update Aerial</title>
+<title>升级 Aerial Pro · Update Aerial Pro</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -71,45 +71,45 @@
   </div>
 
   <p class="note" data-t="keeps" style="margin:22px 4px 0"></p>
-  <p class="note" style="margin:8px 4px 0"><a href="https://github.com/pengchujin/aerial-tv/releases/latest" data-t="notes"></a></p>
+  <p class="note" style="margin:8px 4px 0"><a href="https://github.com/Baby0721/aerial-pro/releases/latest" data-t="notes"></a></p>
 </main>
 <script>
 const T = {
   zh: {
-    title: '升级 Aerial', lang: 'English',
-    sub: v => v ? `电视上现在是 Aerial ${v}。` : '',
-    tvHead: '在电视上', tvBody: '1.32 起，控制中心里出现「有新版本」时，点「下载并安装」，再在系统的安装界面里确认就行。电视不让 App 安装应用时，用下面的方法。',
-    pcHead: '在电脑上', pcBody: '电脑和电视连同一个网络，在 macOS 或 Linux 的终端里运行（和第一次安装是同一条命令）：',
-    pcNote: 'TCL 电视上会弹出多屏互动的提示，选「同意」。Windows 请交给上面的 Agent。',
+    title: '升级 Aerial Pro', lang: 'English',
+    sub: v => v ? `电视上现在是 Aerial Pro ${v}。` : '',
+    tvHead: '在电视上', tvBody: '控制中心里出现「有新版本」时，点「下载并安装」，再在系统的安装界面里确认就行。电视不让 App 安装应用时，用下面的方法。',
+    pcHead: '在电脑上', pcBody: '电脑和电视连同一个网络（电脑上要有 adb），在终端里依次运行：',
+    pcNote: '装的是 Aerial Pro（包名 app.orchard.tv.mod），不覆盖官方版 Aerial，两个可以并存。',
     aiHead: '交给 Agent（最省事）', aiBody: '复制下面这段，发给能在电脑上运行命令的 Agent，比如：',
     agents: [['workbuddy', 'WorkBuddy'], ['doubao', '豆包电脑版'], ['qwen', '千问电脑版'], ['trae', 'Trae'], ['claude-code', 'Claude Code'], ['codex', 'Codex']],
     ai: tv =>
-`请帮我把电视上的开源桌面 Aerial 升级到最新版。
+`请帮我把电视上的 Aerial Pro 升级到最新版。
 电视 IP：${tv}
 
-安装说明在这里：https://aerial.qust.me/agent.md
-（打不开时用 https://raw.githubusercontent.com/pengchujin/aerial-tv/main/site/agent.md ）
+安装说明在这里：https://baby0721.github.io/aerial-pro/agent-pro.md
+（打不开时用 https://raw.githubusercontent.com/Baby0721/aerial-pro/main/site/agent-pro.md ）
 
-升级就是把安装再做一遍。请先完整读完安装说明再动手，然后在我的电脑上亲自运行命令，不要只把步骤告诉我。需要我在电视上操作时提醒我。
+升级就是把安装再做一遍（同一签名覆盖安装）。请先完整读完安装说明再动手，然后在我的电脑上亲自运行命令，不要只把步骤告诉我。需要我在电视上操作时提醒我。
 最后按说明里的「验收」，把那几条命令的原始输出贴给我。`,
     keeps: 'App、排列顺序、壁纸和设置都会保留。', notes: '这次更新了什么 ›',
     copy: '复制', copied: '已复制',
     // From the TV's setup page (#setup=1): Aerial is on the TV but nothing has made it Home yet.
     setup: {
-      title: '让 Aerial 接管主屏幕',
-      sub: () => '只装了 APK 时，Aerial 能打开，但按主页键、开机和待机后还是原来的桌面。下面任选一种，把剩下的设置做完。',
-      tvHead: '在电视上', tvBody: '电视的设置里有「无障碍」时，打开其中的「Aerial 桌面守护」，主页键就会回到 Aerial。小米电视待机后会把它关掉，所以还是建议用电脑做一次。',
+      title: '让 Aerial Pro 接管主屏幕',
+      sub: () => '只装了 APK 时，Aerial Pro 能打开，但按主页键、开机和待机后还是原来的桌面。下面任选一种，把剩下的设置做完。',
+      tvHead: '在电视上', tvBody: '电视的设置里有「无障碍」时，打开其中的「Aerial Pro 桌面守护」，主页键就会回到 Aerial Pro。小米电视待机后会把它关掉，所以还是建议用电脑做一次。',
       ai: tv =>
-`请帮我把电视上已经装好的开源桌面 Aerial 设为开机进入的桌面。
+`请帮我把电视上已经装好的 Aerial Pro 设为开机进入的桌面。
 电视 IP：${tv}
 保持 ADB 常开：要
 
-安装说明在这里：https://aerial.qust.me/agent.md
-（打不开时用 https://raw.githubusercontent.com/pengchujin/aerial-tv/main/site/agent.md ）
+安装说明在这里：https://baby0721.github.io/aerial-pro/agent-pro.md
+（打不开时用 https://raw.githubusercontent.com/Baby0721/aerial-pro/main/site/agent-pro.md ）
 
 请先完整读完安装说明再动手，然后在我的电脑上亲自运行命令，不要只把步骤告诉我。需要我在电视上操作时提醒我。
 最后按说明里的「验收」，把那几条命令的原始输出贴给我。`,
-      keeps: '已经装好的 Aerial 会被同一版本覆盖，App、排列顺序、壁纸和设置都会保留。', notes: '',
+      keeps: '已经装好的 Aerial Pro 会被同一版本覆盖，App、排列顺序、壁纸和设置都会保留。', notes: '',
     },
   },
   en: {
@@ -151,7 +151,7 @@ Finally, follow the guide's Check step and paste me the raw output of those comm
 };
 const hash = new URLSearchParams(location.hash.slice(1));
 const ip = /^[0-9.]{7,15}$/.test(hash.get('tv') || '') ? hash.get('tv') : '<TV-IP>';
-const guard = hash.get('f') === 'guard' ? ' -s guard' : '';
+const guard = hash.get('f') === 'guard' ? '-guard' : '';
 const version = /^[0-9.]+$/.test(hash.get('v') || '') ? hash.get('v') : '';
 const setup = hash.get('setup') === '1';
 let lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
@@ -163,7 +163,9 @@ function render() {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
   $('#lang').textContent = t.lang;
   $('#sub').textContent = t.sub(version);
-  $('#cmd').textContent = `curl -fsSL https://aerial.qust.me/install.sh | KEEP_ADB=1 TV=${ip} bash${guard}`;
+  $('#cmd').textContent = `adb connect ${ip}:5555
+curl -fsSLO https://github.com/Baby0721/aerial-pro/releases/latest/download/AerialPro${guard}.apk
+adb install -r AerialPro${guard}.apk`;
   $('#ai').textContent = t.ai(ip);
   $('#agents').replaceChildren(...t.agents.map(([icon, name]) => {
     const li = document.createElement('li');
