@@ -24,4 +24,18 @@
 
 ![Aerial 首页](site/img/home.jpg)
 
-| 电视
+| 电视自带的桌面 | 换上 Aerial 之后 |
+|:---:|:---:|
+| <img src="site/img/stock-xiaomi.jpg" alt="电视自带的桌面：满屏剧集推荐、会员和限免角标"> | <img src="site/img/home.jpg" alt="Aerial 首页"> |
+
+</div>
+
+## 功能
+
+<p align="center">
+  <img src="site/img/focus.jpg" width="49%" alt="第一排的玻璃底板">
+  <img src="site/img/grid.jpg" width="49%" alt="往下滚动后的应用网格，中间有一个文件夹">
+</p>
+
+- **首页**：常用的一排 App 放在屏幕下方的玻璃底板上，往下是全部 App。小米「应用中心」「米家」这类藏起来的系统 App 也在。
+- **整理**：长按 OK 键（或按菜单键）可以移动、放进文件夹、隐藏、卸载，或者设成「开机时打开」（开机、待机醒来直接进这个 App 或信号源）。固定到主屏幕的 HDMI 可以选接的是 Apple T
