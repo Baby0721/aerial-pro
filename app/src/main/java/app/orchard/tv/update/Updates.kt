@@ -706,13 +706,13 @@ object Updates {
         val flavorSuffix = if (BuildConfig.FLAVOR == "guard") "-guard" else ""
         // GitHub 会把资产文件名中的空格规范化为点号；下载 URL 必须使用规范化后的名称。
         val name = "Aerial.Pro.v$version$flavorSuffix.apk"
-        // 本仓库 Release 优先；国内网络下 GitHub 直连可能失败，依次尝试 ghproxy 镜像。
+        // 使用固定版本地址，避免 latest 跳转在部分网络下中断；镜像按实测速度排序。
         // 官方站/上游仓库的 APK 包名或签名不同，verify() 会拒绝，因此不作为候选源。
-        val releaseUrl = "$REPO/releases/latest/download/$name"
+        val releaseUrl = "$REPO/releases/download/v$version/$name"
         val sources = listOf(
             releaseUrl,
-            "https://ghproxy.net/$releaseUrl",
             "https://gh-proxy.com/$releaseUrl",
+            "https://ghproxy.net/$releaseUrl",
             "https://ghfast.top/$releaseUrl",
         )
         for (url in sources) {
