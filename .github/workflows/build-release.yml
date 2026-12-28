@@ -6,7 +6,7 @@ name: Build and release
 # 3. 每天定时检查上游 pengchujin/aerial-tv 的最新 tag：发现新版本时，把上游改动
 #    与本仓库的本地定制（翻页时钟、Aerial Pro 改名、多源更新等）自动合并，
 #    编译两个 flavor，生成 version.txt / notes.json，发布 GitHub Release（仅上传 APK），
-#    并把这两个文本文件提交到 `updates` 分支供 jsDelivr 读取。
+#    发布成功后把合并提交推回 main，并把这两个文本文件提交到 `updates` 分支供 jsDelivr 读取。
 #
 # 合并冲突时不会强行覆盖：工作流中止合并、在本仓库开 issue 列出冲突文件并失败，
 # 需要人工解决后重新触发。
@@ -51,10 +51,10 @@ on:
         required: false
         default: ''
       push_merge:
-        description: '合并成功后是否把合并提交推回 main（默认关闭，仅在 runner 内构建发布）'
+        description: '发布成功后是否把合并提交推回 main（定时任务默认开启；手动运行默认开启）'
         required: false
         type: boolean
-        default: false
+        default: true
   schedule:
     # 每天 02:17（UTC）检查一次上游更新。
     - cron: '17 2 * * *'
@@ -383,16 +383,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Optionally push merged main
-        # 默认关闭：合并结果只用于本次构建与 Release。需要让 main 保留合并提交时，
-        # 在手动运行时勾选 push_merge，或把下面的条件改为 true。
-        if: ${{ inputs.push_merge == true && steps.merge.outputs.merged == 'true' }}
+      - name: Push merged main after successful release
+        # 仅在 Release 创建成功后推送，避免构建失败时把未发布代码写入 main。
+        # 定时任务默认推送；手动运行可取消勾选 push_merge 来关闭。
+        if: ${{ (github.event_name == 'schedule' || inputs.push_merge == true) && steps.merge.outputs.merged == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git push origin HEAD:main || {
             echo "::warning::合并提交推送到 main 失败（可能是分支保护）；Release 已发布，可手动合并。"
+            exit 0
           }
 
       - name: Publish version.txt and notes.json to the updates branch
