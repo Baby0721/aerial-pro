@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import app.orchard.tv.settings.AerialSettings
@@ -28,7 +27,13 @@ import app.orchard.tv.weather.WeatherKind
 import java.time.LocalDateTime
 import java.util.Locale
 
-/** Large, unboxed flip digits with one stationary line of date, lunar date and weather. */
+/**
+ * Large, unboxed flip digits with one stationary line of date, lunar date and weather.
+ *
+ * Always dead centre: the digits do not wander as the photo screensaver's words do ([saverDrift]).
+ * This is an LCD panel, which does not burn in the way an OLED one does, and a clock that shifts
+ * by a few pixels every couple of minutes reads as a wobble on a still, dark screen.
+ */
 @Composable
 fun FlipClockSaver(now: LocalDateTime) {
     val hour = if (AerialSettings.flipClock24Hour) now.hour else (now.hour % 12).let { if (it == 0) 12 else it }
@@ -48,7 +53,6 @@ fun FlipClockSaver(now: LocalDateTime) {
     } else Weather.place.orEmpty()
     val lunar = Lunar.text(now.toLocalDate())?.let { stringResource(R.string.lunar_date_value, it) }
     val info = listOfNotNull(dateText(now), lunar, weather.takeIf { it.isNotBlank() }).joinToString("    ·    ")
-    val drift = saverDrift(now)
     BoxWithConstraints(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black).clipToBounds()) {
         AndroidView(
             factory = { FlipClockView(it) },
@@ -56,11 +60,7 @@ fun FlipClockSaver(now: LocalDateTime) {
                 it.setContents(time, info, AerialSettings.flipClockSeconds, AerialSettings.flipClockSecondsStyle,
                     dimText = AerialSettings.flipClockDimText)
             },
-            modifier = Modifier.fillMaxSize().graphicsLayer {
-                val d = drift()
-                translationX = d.x.toPx()
-                translationY = d.y.toPx()
-            },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
