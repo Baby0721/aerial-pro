@@ -260,4 +260,10 @@ curl -fsSL https://aerial.qust.me/install.sh | TV=192.168.1.20 bash -s restore
 | 创维 / 酷开 | 8S26 14U（sky918_14U，MStar） | Android 4.3 | ❌ Aerial Lite 能装能开，但主页键由固件的 `com.tianci.uiservice` 直接打开酷开桌面，不弹选择框，只能当普通 App 用（[#1529](https://github.com/pengchujin/aerial-tv/issues/1529)） |
 | 创维 / 酷开 | 8H83 M6（Hi3751V500） | Android 4.4 | ❌ Aerial Lite 能装能开，但主页键和开机都由固件按组件直接打开酷开桌面，选择框里没有第三方桌面（[#903](https://github.com/pengchujin/aerial-tv/issues/903)） |
 | 创维 / 酷开 | 8H57_H5 | Android 5.1 | ⚠️ 开机先转圈十几秒才进 Aerial（[#785](https://github.com/pengchujin/aerial-tv/issues/785)） |
-| 创维 | 55E6200（8S70_E6200，MStar） | Android 5.0.1 | ✅ 主页键、断电重启、待机、信号源、音量亮度、屏保、手机页都正常；主页键
+| 创维 | 55E6200（8S70_E6200，MStar） | Android 5.0.1 | ✅ 主页键、断电重启、待机、信号源、音量亮度、屏保、手机页都正常；主页键狂按时偶尔闪酷开桌面（[#1905](https://github.com/pengchujin/aerial-tv/issues/1905)） |
+| 创维 / 酷开 | 7S60_A5（m7221，1.9 GB） | Android 8.0 | ⚠️ 要 Agent 写 `filterHomeAlways`，之后主页键、开机都是 Aerial（按住音量只走一格）；无障碍只能由 Aerial 自己打开（[#1915](https://github.com/pengchujin/aerial-tv/issues/1915)） |
+| 创维 | 65M9（8H26_M9，Hi3751V553，1 GB） | Android 5.1.1 | ✅ 主页键、断电重启后回 Aerial；开机先出酷开桌面 15–25 秒；待机、信号源、屏保没测（[#1613](https://github.com/pengchujin/aerial-tv/issues/1613)） |
+| 创维 | 1AA46_D4（T963） | Android 9 | ✅（[#796](https://github.com/pengchujin/aerial-tv/issues/796)） |
+| 创维 / 酷开 | 1AA46_V58FP（T963） | Android 9 | ⚠️ 主页键接管正常；开机被固件拦下（`Boot Denial`，第三方 App 开机不准启动、`accessibility_enabled` 被清零），停在酷开首页，开机后打开一次 Aerial 就好（[#1891](https://github.com/pengchujin/aerial-tv/issues/1891)） |
+| 创维 | 43H30（1MC02，MT5862） | Android 9 | ✅ 冷开机先出原厂桌面 1–2 秒；背光只能在电视自己的图像设置里调（[#1192](https://github.com/pengchujin/aerial-tv/issues/1192)） |
+| 创维 | 55A5F Pro（8R702_A5FP） | Android 13 | ✅ 要用 standard 版、按主页键的方式打开（guard 版在这台黑屏）（[#1349](https://github.com/pen
