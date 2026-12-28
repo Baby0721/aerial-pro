@@ -371,9 +371,6 @@ jobs:
           # 手动下载与应用内 OTA 统一使用版本化文件名。
           cp app/build/outputs/apk/standard/release/app-standard-release.apk "dist/Aerial Pro ${TAG}.apk"
           cp app/build/outputs/apk/guard/release/app-guard-release.apk "dist/Aerial Pro ${TAG}-guard.apk"
-          # 固定文件名副本：/releases/latest/download/AerialPro.apk 永远指向最新版，供扫码页一行命令使用。
-          cp "dist/Aerial Pro ${TAG}.apk" dist/AerialPro.apk
-          cp "dist/Aerial Pro ${TAG}-guard.apk" dist/AerialPro-guard.apk
           ls -lh dist/
 
       - name: Fetch upstream release notes
@@ -490,8 +487,6 @@ jobs:
           files: |
             dist/Aerial Pro ${{ steps.tag.outputs.tag }}.apk
             dist/Aerial Pro ${{ steps.tag.outputs.tag }}-guard.apk
-            dist/AerialPro.apk
-            dist/AerialPro-guard.apk
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

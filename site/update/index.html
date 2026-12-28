@@ -156,6 +156,37 @@ const version = /^[0-9.]+$/.test(hash.get('v') || '') ? hash.get('v') : '';
 const setup = hash.get('setup') === '1';
 let lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
 
+// APK 文件名带着版本号，所以先从 updates 分支的 version.txt 取最新版本（纯文本，无限流），
+// 取不到时退回到发布页，让人自己下载。不调 GitHub API，未登录的手机也不会被限流。
+const REL = 'https://github.com/Baby0721/aerial-pro/releases';
+let latest = null;
+async function loadLatest() {
+  const sources = [
+    'https://raw.githubusercontent.com/Baby0721/aerial-pro/updates/version.txt',
+    'https://cdn.jsdelivr.net/gh/Baby0721/aerial-pro@updates/version.txt',
+  ];
+  for (const url of sources) {
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      if (!r.ok) continue;
+      const v = (await r.text()).trim();
+      if (/^[0-9]+\.[0-9]+(\.[0-9]+)?$/.test(v)) { latest = v; return; }
+    } catch (_) {}
+  }
+}
+function cmdText() {
+  const suffix = guard ? '-guard' : '';
+  if (latest) {
+    const name = `Aerial.Pro.v${latest}${suffix}.apk`;
+    return `adb connect ${ip}:5555
+curl -fsSLO ${REL}/download/v${latest}/${name}
+adb install -r ${name}`;
+  }
+  return `adb connect ${ip}:5555
+# 在 ${REL}/latest 下载 Aerial Pro v<版本>${suffix}.apk，然后
+adb install -r "Aerial Pro v<版本>${suffix}.apk"`;
+}
+
 function render() {
   const t = setup ? { ...T[lang], ...T[lang].setup } : T[lang];
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
@@ -163,9 +194,7 @@ function render() {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
   $('#lang').textContent = t.lang;
   $('#sub').textContent = t.sub(version);
-  $('#cmd').textContent = `adb connect ${ip}:5555
-curl -fsSLO https://github.com/Baby0721/aerial-pro/releases/latest/download/AerialPro${guard}.apk
-adb install -r AerialPro${guard}.apk`;
+  $('#cmd').textContent = cmdText();
   $('#ai').textContent = t.ai(ip);
   $('#agents').replaceChildren(...t.agents.map(([icon, name]) => {
     const li = document.createElement('li');
@@ -186,6 +215,7 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   b.textContent = T[lang].copied; clearTimeout(b.timer); b.timer = setTimeout(() => { b.textContent = T[lang].copy; }, 1600);
 }));
 render();
+loadLatest().then(() => { $('#cmd').textContent = cmdText(); });
 </script>
 </body>
 </html>
