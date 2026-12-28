@@ -61,19 +61,26 @@ object Updates {
      * 且官方版本可能比本改版更新，导致“有更新但装不上”的误提示。
      */
     private const val REPO = "https://github.com/Baby0721/aerial-pro"
+    private const val UPDATES_RAW = "https://raw.githubusercontent.com/Baby0721/aerial-pro/updates"
     private const val JSDELIVR = "https://cdn.jsdelivr.net/gh/Baby0721/aerial-pro@updates"
 
     private val VERSION_URLS = listOf(
+        "$UPDATES_RAW/version.txt",
+        "https://ghproxy.net/$UPDATES_RAW/version.txt",
+        "https://gh-proxy.com/$UPDATES_RAW/version.txt",
+        "$JSDELIVR/version.txt",
         "$REPO/releases/latest/download/version.txt",
         "https://ghproxy.net/$REPO/releases/latest/download/version.txt",
         "https://gh-proxy.com/$REPO/releases/latest/download/version.txt",
-        "$JSDELIVR/version.txt",
     )
     private val NOTES_URLS = listOf(
+        "$UPDATES_RAW/notes.json",
+        "https://ghproxy.net/$UPDATES_RAW/notes.json",
+        "https://gh-proxy.com/$UPDATES_RAW/notes.json",
+        "$JSDELIVR/notes.json",
         "$REPO/releases/latest/download/notes.json",
         "https://ghproxy.net/$REPO/releases/latest/download/notes.json",
         "https://gh-proxy.com/$REPO/releases/latest/download/notes.json",
-        "$JSDELIVR/notes.json",
     )
 
     /** 扫码后手机打开的手动升级页面（GitHub Release 最新版）。 */
