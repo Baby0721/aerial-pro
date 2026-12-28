@@ -837,7 +837,7 @@ private fun Chip(
         val fg = if (state.focused) Palette.OnFocus else Palette.Label
         Row(
             Modifier.clip(RoundedCornerShape(50)).drawBehind { drawRect(bg) }.height(40.dp)
-                .padding(horizontal = (if (compact) 10.dp else if (label.length == 2) 18.dp else 20.dp) * scale),
+                .padding(horizontal = (if (compact) 10.dp else if (label.length == 2) 16.dp else 20.dp) * scale),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy((if (compact) 6.dp else 8.dp) * scale),
         ) {
