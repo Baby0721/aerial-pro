@@ -159,8 +159,13 @@ jobs:
           REST=${VN#*.}
           MIN=${REST%%.*}
           if [ "$REST" = "$MIN" ]; then PATCH=0; else PATCH=${REST##*.}; fi
+          git fetch origin --tags --force >/dev/null 2>&1 || true
           PATCH=$((PATCH + 1))
           NEW="$MAJ.$MIN.$PATCH"
+          while git rev-parse -q --verify "refs/tags/v$NEW" >/dev/null 2>&1; do
+            PATCH=$((PATCH + 1))
+            NEW="$MAJ.$MIN.$PATCH"
+          done
           VC=$((MAJ * 10000 + MIN * 100 + PATCH))
           sed -i "s/versionName = \"[^\"]*\"/versionName = \"$NEW\"/" app/build.gradle.kts
           sed -i "s/versionCode = [0-9]*/versionCode = $VC/" app/build.gradle.kts
@@ -270,12 +275,17 @@ jobs:
             REST=${BASE#*.}
             MIN=${REST%%.*}
             if [ "$REST" = "$MIN" ]; then PATCH=0; else PATCH=${REST##*.}; fi
+            # 只按 tag 判断：先把远端 tag 拉全，避免 API 抖动导致算重（曾把 2.38.1 覆盖了一次）。
+            git fetch origin --tags --force >/dev/null 2>&1 || true
             VN="$BASE"
-            while git rev-parse -q --verify "refs/tags/v$VN" >/dev/null 2>&1 \
-                  || gh api "repos/${{ github.repository }}/releases/tags/v$VN" >/dev/null 2>&1; do
+            while git rev-parse -q --verify "refs/tags/v$VN" >/dev/null 2>&1; do
               PATCH=$((PATCH + 1))
               VN="$MAJ.$MIN.$PATCH"
             done
+            if git rev-parse -q --verify "refs/tags/v$VN" >/dev/null 2>&1; then
+              echo "::error::版本 $VN 仍然撞上已有 tag，中止以免覆盖旧 Release"
+              exit 1
+            fi
             VCODE=$((MAJ * 10000 + MIN * 100 + PATCH))
             sed -i "s/versionName = \"[^\"]*\"/versionName = \"$VN\"/" app/build.gradle.kts
             sed -i "s/versionCode = [0-9]*/versionCode = $VCODE/" app/build.gradle.kts
