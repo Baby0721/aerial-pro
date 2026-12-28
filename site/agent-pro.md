@@ -20,30 +20,36 @@ adb devices                 # 必须看到 <IP>:5555  device；offline / unautho
 
 ## 1. 下载
 
-```bash
-curl -fsSLO https://github.com/Baby0721/aerial-pro/releases/latest/download/AerialPro.apk
-```
-
-固件拒绝安装「声明了桌面」的 App 时，改用守护版：
+Release 里的文件名带版本号（`Aerial.Pro.v2.38.4.apk`），没有固定名的下载地址。先从 `version.txt` 取最新版本号，再拼 URL：
 
 ```bash
-curl -fsSLO https://github.com/Baby0721/aerial-pro/releases/latest/download/AerialPro-guard.apk
+VER=$(curl -fsSL https://raw.githubusercontent.com/Baby0721/aerial-pro/updates/version.txt | tr -d '[:space:]')
+curl -fsSLO "https://github.com/Baby0721/aerial-pro/releases/download/v${VER}/Aerial.Pro.v${VER}.apk"
 ```
 
-只要这两个文件名。不要从别处找 APK，也不要装应用商店、投屏、清理类工具。
+固件拒绝安装「声明了桌面」的 App 时，改用守护版（文件名多 `-guard`）：
+
+```bash
+VER=$(curl -fsSL https://raw.githubusercontent.com/Baby0721/aerial-pro/updates/version.txt | tr -d '[:space:]')
+curl -fsSLO "https://github.com/Baby0721/aerial-pro/releases/download/v${VER}/Aerial.Pro.v${VER}-guard.apk"
+```
+
+下载后当前目录会有 `Aerial.Pro.v<版本>.apk`（例如 `Aerial.Pro.v2.38.4.apk`）。不要从别处找 APK，也不要装应用商店、投屏、清理类工具。
 
 ## 2. 安装
 
 ```bash
-adb install -r AerialPro.apk
+adb install -r "Aerial.Pro.v${VER}.apk"
 ```
+
+`VER` 是第 1 步设置的变量；如果是新开的终端，先重新执行第 1 步的 `VER=...` 赋值，或直接把文件名写全。
 
 输出里有 `Success` 才算装好（部分固件失败也返回 0，只看输出文字）。
 
 - `INSTALL_FAILED_UPDATE_INCOMPATIBLE` / `INSTALL_PARSE_FAILED_INCONSISTENT_CERTIFICATES`：
   电视上已经有一份别的签名的同包名版本。问过用户同意后 `adb uninstall app.orchard.tv.mod` 再装，
   卸载会丢设置、壁纸和照片。
-- `INSTALL_FAILED_DUPLICATE_PERMISSION` / 固件禁止安装桌面类：换 `AerialPro-guard.apk`。
+- `INSTALL_FAILED_DUPLICATE_PERMISSION` / 固件禁止安装桌面类：换 `Aerial.Pro.v${VER}-guard.apk`（即第 1 步的守护版）。
 
 ## 3. 授权（不改这些，守护和屏保都不工作）
 
