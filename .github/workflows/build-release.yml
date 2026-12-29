@@ -61,8 +61,8 @@ on:
         type: boolean
         default: true
   schedule:
-    # 每天 02:17（UTC）检查一次上游更新。
-    - cron: '17 2 * * *'
+    # 每天 16:00（北京时间，UTC+8）检查一次上游更新，即 UTC 08:00。
+    - cron: '0 8 * * *'
 
 permissions:
   contents: write
