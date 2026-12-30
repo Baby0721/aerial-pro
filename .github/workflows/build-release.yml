@@ -276,14 +276,16 @@ jobs:
             REST=${BASE#*.}
             MIN=${REST%%.*}
             if [ "$REST" = "$MIN" ]; then PATCH=0; else PATCH=${REST##*.}; fi
-            # 只按 tag 判断：先把远端 tag 拉全，避免 API 抖动导致算重（曾把 2.38.1 覆盖了一次）。
-            git fetch origin --tags --force >/dev/null 2>&1 || true
+            # 只统计我们自己仓库 origin 已发布的 tag。
+            # 注意：上面 git fetch upstream --tags 会把上游同名 tag（如 v2.39）拉进本地
+            # refs/tags；若用本地 rev-parse 判断，会把上游 tag 误当成“我们已发布”，
+            # 导致每次合并都多加一个 patch（2.39 被算成 2.39.1）。
             VN="$BASE"
-            while git rev-parse -q --verify "refs/tags/v$VN" >/dev/null 2>&1; do
+            while git ls-remote --tags origin "refs/tags/v$VN" | grep -q .; do
               PATCH=$((PATCH + 1))
               VN="$MAJ.$MIN.$PATCH"
             done
-            if git rev-parse -q --verify "refs/tags/v$VN" >/dev/null 2>&1; then
+            if git ls-remote --tags origin "refs/tags/v$VN" | grep -q .; then
               echo "::error::版本 $VN 仍然撞上已有 tag，中止以免覆盖旧 Release"
               exit 1
             fi
